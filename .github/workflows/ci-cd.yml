@@ -31,11 +31,6 @@ jobs:
       - name: Compilar e empacotar (.jar) com Maven
         run: mvn clean package -DskipTests
 
-      - name: Padronizar nome do .jar executável
-        run: |
-          rm -f target/*.jar.original
-          mv target/*.jar target/apiusuarios-0.0.1-SNAPSHOT.jar
-
       - name: Salvar artefato .jar para o Deploy
         uses: actions/upload-artifact@v4
         with:
