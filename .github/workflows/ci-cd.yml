@@ -31,17 +31,22 @@ jobs:
       - name: Compilar e empacotar (.jar) com Maven
         run: mvn clean package -DskipTests
 
+      - name: Padronizar nome do .jar executável
+        run: |
+          rm -f target/*.jar.original
+          mv target/*.jar target/apiusuarios-0.0.1-SNAPSHOT.jar
+
       - name: Salvar artefato .jar para o Deploy
         uses: actions/upload-artifact@v4
         with:
           name: backend-jar
-          path: backend/target/*.jar
+          path: backend/target/apiusuarios-0.0.1-SNAPSHOT.jar
 
   # ==========================================
   # 2. CI - BUILD E VALIDAÇÃO FRONT-END
   # ==========================================
   build-frontend:
-    name: Build Front-end
+    name: Build Front-end (React/Vite)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,7 +91,7 @@ jobs:
           name: backend-jar
           path: ./deploy
 
-      - name: Parar serviço e limpar .jar antigo na EC2
+      - name: Parar serviço e remover .jar antigo na EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -102,11 +107,11 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          source: "deploy/*.jar"
+          source: "deploy/apiusuarios-0.0.1-SNAPSHOT.jar"
           target: "/home/ubuntu/Api"
           strip_components: 1
 
-      - name: Iniciar serviço no systemd e verificar status
+      - name: Iniciar serviço no systemd e validar saúde
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -114,5 +119,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             sudo systemctl start apiusuarios.service
-            sleep 5
+            sleep 15
             sudo systemctl is-active --quiet apiusuarios.service
+            echo "Deploy concluído com sucesso! API rodando."
