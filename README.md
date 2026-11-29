@@ -1,11 +1,4 @@
- README.md | 71 +++++++++++++++++++++++++++++++++++++++++++++----------
- 1 file changed, 59 insertions(+), 12 deletions(-)
-
-diff --git a/README.md b/README.md
-index 2e6fbe7..7402652 100644
---- a/README.md
-+++ b/README.md
-@@ -7,13 +7,15 @@ O **Projeto Integrador (PI)** reúne desenvolvimento web, back-end, Ciência de
+O **Projeto Integrador (PI)** reúne desenvolvimento web, back-end, Ciência de
  
  > ⚠️ **Observação sobre disponibilidade:** Este projeto utiliza uma conta de estudante (**AWS Academy**). Por isso, os serviços **Amazon EC2** (back-end) e **Amazon RDS** (banco de dados) não permanecem ligados 24 horas por dia, ficando ativos apenas durante os períodos de testes e apresentações do laboratório.
  
