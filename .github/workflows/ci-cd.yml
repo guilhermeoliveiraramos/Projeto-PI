@@ -71,7 +71,7 @@ jobs:
           fi
 
   # ==========================================
-  # 3. CD - DEPLOY BACK-END NA EC2 (UBUNTU)
+  # 3. CD - DEPLOY BACK-END NA EC2 (SYSTEMD)
   # ==========================================
   deploy-backend:
     name: Deploy Back-end (Ubuntu EC2)
@@ -86,34 +86,33 @@ jobs:
           name: backend-jar
           path: ./deploy
 
-      - name: Preparar pasta e parar aplicação antiga na EC2
+      - name: Parar serviço e limpar .jar antigo na EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            mkdir -p /home/ubuntu/app
-            pkill -f 'java -jar' || true
-            rm -f /home/ubuntu/app/*.jar
+            sudo systemctl stop apiusuarios.service
+            rm -f /home/ubuntu/Api/*.jar
 
-      - name: Enviar novo .jar para a EC2
+      - name: Enviar novo .jar para /home/ubuntu/Api
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           source: "deploy/*.jar"
-          target: "/home/ubuntu/app"
+          target: "/home/ubuntu/Api"
           strip_components: 1
 
-      - name: Iniciar nova versão do Spring Boot na EC2
+      - name: Iniciar serviço no systemd e verificar status
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            nohup java -jar /home/ubuntu/app/*.jar > /home/ubuntu/app/app.log 2>&1 < /dev/null &
-            sleep 3
-            pgrep -f 'java -jar'
+            sudo systemctl start apiusuarios.service
+            sleep 5
+            sudo systemctl is-active --quiet apiusuarios.service
