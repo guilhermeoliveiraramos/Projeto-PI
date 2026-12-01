@@ -1,0 +1,67 @@
+body,
+.main-content {
+  background-color: #090d16 !important;
+  color: #e2e8f0;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #060911 0%, #0d1b3e 100%) !important;
+  border-right: 1px solid #1e293b;
+}
+
+.card {
+  background-color: #111827 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #1e293b !important;
+}
+
+.card-header,
+.card-footer {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+.text-primary {
+  color: #38bdf8 !important;
+}
+
+.text-muted,
+.text-secondary {
+  color: #94a3b8 !important;
+}
+
+.form-control,
+.form-select {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+.form-control::placeholder {
+  color: #64748b !important;
+}
+
+.table {
+  --bs-table-bg: #111827;
+  --bs-table-color: #e2e8f0;
+  --bs-table-border-color: #1e293b;
+  --bs-table-hover-bg: #1e293b;
+  --bs-table-hover-color: #ffffff;
+}
+
+.table-light th {
+  background-color: #0f172a !important;
+  color: #38bdf8 !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+.table-warning {
+  --bs-table-bg: rgba(245, 158, 11, 0.16) !important;
+  --bs-table-color: #fde68a !important;
+}
+
+.table-danger {
+  --bs-table-bg: rgba(239, 68, 68, 0.18) !important;
+  --bs-table-color: #fecaca !important;
+}
