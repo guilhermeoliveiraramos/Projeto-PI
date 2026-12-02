@@ -231,6 +231,30 @@ tr:hover {
   box-shadow: 0 0 10px var(--accent-blue);
 }
 
+.btn-config {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: #00ff99;
+  border: 1px solid rgba(0, 255, 153, 0.35);
+  background: rgba(0, 255, 153, 0.06);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.btn-config:hover,
+.btn-config-ativo {
+  color: #000;
+  background: #00ff99;
+  box-shadow: 0 0 15px rgba(0, 255, 153, 0.5);
+  transform: rotate(45deg);
+}
+
+
 .navbar-links {
   display: flex;
   align-items: center;

@@ -1,12 +1,17 @@
+
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Settings } from 'lucide-react';
 
 export function Navbar() {
   const [menuAberto, setMenuAberto] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
 
-  const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+  const usuarioLogado = JSON.parse(
+    localStorage.getItem('usuarioLogado') || 'null'
+  );
 
   function handleLogout() {
     localStorage.removeItem('usuarioLogado');
@@ -20,18 +25,18 @@ export function Navbar() {
     { path: '/medicoes', label: 'Medições' },
     { path: '/arquivos', label: 'Arquivos' },
     { path: '/usuarios', label: 'Usuários' },
+    { path: '/dashboard', label: 'Dashboards' },
   ];
 
   return (
     <nav className="futuristic-navbar">
       <div className="navbar-container">
-        {/* LOGO / TÍTULO */}
+
         <div className="navbar-brand">
           <span className="laser-dot"></span>
           <Link to="/inicio">PROJETO // PI</Link>
         </div>
 
-        {/* BOTÃO HAMBÚRGUER PARA CELULAR */}
         <button
           className="navbar-toggle"
           onClick={() => setMenuAberto(!menuAberto)}
@@ -40,10 +45,11 @@ export function Navbar() {
           {menuAberto ? '✕' : '☰'}
         </button>
 
-        {/* LINKS DE NAVEGAÇÃO */}
         <div className={`navbar-links ${menuAberto ? 'ativo' : ''}`}>
+
           {links.map((item) => {
             const ativo = location.pathname === item.path;
+
             return (
               <Link
                 key={item.path}
@@ -56,21 +62,43 @@ export function Navbar() {
             );
           })}
 
-          {/* INFORMAÇÕES DO USUÁRIO E LOGOUT */}
           <div className="navbar-user">
+
             {usuarioLogado && (
-              <span className="user-badge">
-                {usuarioLogado.nomeUsuario} • <strong>{usuarioLogado.cargo}</strong>
-              </span>
+              <>
+                <span className="user-badge">
+                  {usuarioLogado.nomeUsuario} •{' '}
+                  <strong>{usuarioLogado.cargo}</strong>
+                </span>
+
+                {/* BOTÃO FIXO DE CONFIGURAÇÕES */}
+                <Link
+                  to="/configuracoes"
+                  onClick={() => setMenuAberto(false)}
+                  className={`btn-config ${
+                    location.pathname === '/configuracoes'
+                      ? 'btn-config-ativo'
+                      : ''
+                  }`}
+                  title="Configurações"
+                  aria-label="Configurações"
+                >
+                  <Settings size={21} />
+                </Link>
+              </>
             )}
-            <button onClick={handleLogout} className="btn-logout">
+
+            <button
+              onClick={handleLogout}
+              className="btn-logout"
+            >
               Sair
             </button>
+
           </div>
         </div>
       </div>
 
-      {/* FEIXE DE LASER INFERIOR */}
       <div className="navbar-laser-border"></div>
     </nav>
   );

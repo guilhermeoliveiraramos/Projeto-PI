@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+import { Settings } from 'lucide-react';
 
 export function MainLayout() {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -30,6 +31,8 @@ export function MainLayout() {
     { path: '/medicoes', label: 'Medições' },
     { path: '/arquivos', label: 'Arquivos' },
     { path: '/usuarios', label: 'Usuários' },
+    { path: '/dashboard', label: 'Dashboards' },
+{ path: '/historico', label: 'Histórico' },
   ];
 
   return (
@@ -103,6 +106,20 @@ export function MainLayout() {
               >
                 {tema === 'dark' ? '☀️ Claro' : '🌙 Noturno'}
               </button>
+
+              {/* BOTÃO DE CONFIGURAÇÕES */}
+              <Link
+                to="/configuracoes"
+                className={`btn-config ${location.pathname === '/configuracoes'
+                    ? 'btn-config-ativo'
+                    : ''
+                  }`}
+                title="Configurações"
+                aria-label="Abrir configurações"
+                onClick={() => setMenuAberto(false)}
+              >
+                <Settings size={21} />
+              </Link>
 
               <button type="button" onClick={handleSair} className="btn-logout">
                 Sair

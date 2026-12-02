@@ -8,6 +8,9 @@ import { Ciclos } from '../pages/Ciclos';
 import { Medicoes } from '../pages/Medicoes';
 import { Arquivos } from '../pages/Arquivos';
 import { Efeitos } from '../components/Efeitos';
+import { Dashboard } from '../pages/Dashboard';
+import Config from '../pages/Configuracoes';
+import { Historico } from '../pages/Historico';
 
 // Componente que verifica se existe um usuário salvo no navegador
 function RotaPrivada({ children }) {
@@ -34,6 +37,12 @@ export function AppRoutes() {
           <Route path="/medicoes" element={<Medicoes />} />
           <Route path="/arquivos" element={<Arquivos />} />
           <Route path="/usuarios" element={<Usuarios />} />
+          <Route path="/dashboard" element={<Dashboard/>}/>
+          <Route
+  path="/configuracoes"
+  element={<Config />}
+/>
+<Route path="/historico" element={<Historico />} />
         </Route>
 
         {/* Qualquer rota desconhecida volta para o Login */}
