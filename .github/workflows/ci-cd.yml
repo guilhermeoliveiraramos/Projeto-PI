@@ -71,49 +71,57 @@ jobs:
           fi
 
   # ==========================================
-  # 3. CD - DEPLOY BACK-END NA EC2 (SYSTEMD)
+  # 3. CD - DEPLOY BACK-END NA EC2 (DESATIVADO)
   # ==========================================
   deploy-backend:
-    name: Deploy Back-end (Ubuntu EC2)
-    needs: build-backend
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy Back-end (Ubuntu EC2 - Desativado)
     runs-on: ubuntu-latest
-
     steps:
-      - name: Baixar artefato .jar compilado
-        uses: actions/download-artifact@v4
-        with:
-          name: backend-jar
-          path: ./deploy
+      - name: Aviso de deploy desativado
+        run: echo "Deploy na AWS EC2 desativado (fim dos créditos AWS Academy). Deploy migrado para Render e Vercel."
 
-      - name: Parar serviço e remover .jar antigo na EC2
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            sudo systemctl stop apiusuarios.service
-            rm -f /home/ubuntu/Api/*.jar
-
-      - name: Enviar novo .jar para /home/ubuntu/Api
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          source: "deploy/apiusuarios-0.0.1-SNAPSHOT.jar"
-          target: "/home/ubuntu/Api"
-          strip_components: 1
-
-      - name: Iniciar serviço no systemd e validar saúde
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            sudo systemctl start apiusuarios.service
-            sleep 15
-            sudo systemctl is-active --quiet apiusuarios.service
-            echo "Deploy concluído com sucesso! API rodando."
+  # --- CÓDIGO ANTIGO DO DEPLOY NA EC2 (MANTIDO COMO HISTÓRICO) ---
+  # deploy-backend:
+  #   name: Deploy Back-end (Ubuntu EC2)
+  #   needs: build-backend
+  #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #
+  #   steps:
+  #     - name: Baixar artefato .jar compilado
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: backend-jar
+  #         path: ./deploy
+  #
+  #     - name: Parar serviço e remover .jar antigo na EC2
+  #       uses: appleboy/ssh-action@v1.0.3
+  #       with:
+  #         host: ${{ secrets.EC2_HOST }}
+  #         username: ubuntu
+  #         key: ${{ secrets.EC2_SSH_KEY }}
+  #         script: |
+  #           sudo systemctl stop apiusuarios.service
+  #           rm -f /home/ubuntu/Api/*.jar
+  #
+  #     - name: Enviar novo .jar para /home/ubuntu/Api
+  #       uses: appleboy/scp-action@v0.1.7
+  #       with:
+  #         host: ${{ secrets.EC2_HOST }}
+  #         username: ubuntu
+  #         key: ${{ secrets.EC2_SSH_KEY }}
+  #         source: "deploy/apiusuarios-0.0.1-SNAPSHOT.jar"
+  #         target: "/home/ubuntu/Api"
+  #         strip_components: 1
+  #
+  #     - name: Iniciar serviço no systemd e validar saúde
+  #       uses: appleboy/ssh-action@v1.0.3
+  #       with:
+  #         host: ${{ secrets.EC2_HOST }}
+  #         username: ubuntu
+  #         key: ${{ secrets.EC2_SSH_KEY }}
+  #         script: |
+  #           sudo systemctl start apiusuarios.service
+  #           sleep 15
+  #           sudo systemctl is-active --quiet apiusuarios.service
+  #           echo "Deploy concluído com sucesso! API rodando."
