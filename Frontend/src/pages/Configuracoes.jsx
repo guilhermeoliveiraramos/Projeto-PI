@@ -15,7 +15,8 @@ import {
   Mail,
   Smartphone,
   Globe,
-  CheckCircle2
+  CheckCircle2,
+  Cpu
 } from 'lucide-react';
 
 export const CONFIG_PADRAO = {
@@ -52,6 +53,7 @@ function Config({ config, setConfig }) {
           : value;
 
     const atualizado = { ...formData, [id]: novoValor };
+
     setFormData(atualizado);
 
     if (id === 'idioma' && setConfig) {
@@ -142,7 +144,11 @@ function Config({ config, setConfig }) {
 
           <button
             type="button"
-            className={activeTab === 'limites' ? 'config-tab active' : 'config-tab'}
+            className={
+              activeTab === 'limites'
+                ? 'config-tab active'
+                : 'config-tab'
+            }
             onClick={() => setActiveTab('limites')}
           >
             <Thermometer size={19} />
@@ -151,7 +157,11 @@ function Config({ config, setConfig }) {
 
           <button
             type="button"
-            className={activeTab === 'notificacoes' ? 'config-tab active' : 'config-tab'}
+            className={
+              activeTab === 'notificacoes'
+                ? 'config-tab active'
+                : 'config-tab'
+            }
             onClick={() => setActiveTab('notificacoes')}
           >
             <Bell size={19} />
@@ -160,19 +170,28 @@ function Config({ config, setConfig }) {
 
           <button
             type="button"
-            className={activeTab === 'preferencias' ? 'config-tab active' : 'config-tab'}
+            className={
+              activeTab === 'preferencias'
+                ? 'config-tab active'
+                : 'config-tab'
+            }
             onClick={() => setActiveTab('preferencias')}
           >
             <SlidersHorizontal size={19} />
             {t.abaPref}
           </button>
 
+          {/* NOVA ABA AUTOMAÇÃO */}
           <button
             type="button"
-            className={activeTab === 'automacao' ? 'config-tab active' : 'config-tab'}
+            className={
+              activeTab === 'automacao'
+                ? 'config-tab active'
+                : 'config-tab'
+            }
             onClick={() => setActiveTab('automacao')}
           >
-            <SlidersHorizontal size={19} />
+            <Cpu size={19} />
             Automação
           </button>
 
@@ -181,12 +200,14 @@ function Config({ config, setConfig }) {
         {/* CONTEÚDO */}
         <div className="config-content">
 
-          {/* LIMITES */}
+          {/* LIMITES OPERACIONAIS */}
           {activeTab === 'limites' && (
             <>
               <div className="config-section-title">
                 <h3>Parâmetros operacionais</h3>
-                <p>Defina os limites e condições de segurança do processo.</p>
+                <p>
+                  Defina os limites e condições de segurança do processo.
+                </p>
               </div>
 
               <div className="config-grid">
@@ -208,7 +229,9 @@ function Config({ config, setConfig }) {
                     <span>°C</span>
                   </div>
 
-                  <small>Limite máximo permitido no processo.</small>
+                  <small>
+                    Limite máximo permitido no processo.
+                  </small>
                 </div>
 
                 <div className="config-field">
@@ -228,7 +251,9 @@ function Config({ config, setConfig }) {
                     <span>bar</span>
                   </div>
 
-                  <small>Pressão máxima de referência.</small>
+                  <small>
+                    Pressão máxima de referência.
+                  </small>
                 </div>
 
                 <div className="config-field">
@@ -248,7 +273,9 @@ function Config({ config, setConfig }) {
                     <span>min</span>
                   </div>
 
-                  <small>Tempo desejado para conclusão do ciclo.</small>
+                  <small>
+                    Tempo desejado para conclusão do ciclo.
+                  </small>
                 </div>
 
                 <div className="config-option">
@@ -258,7 +285,9 @@ function Config({ config, setConfig }) {
 
                   <div className="config-option-info">
                     <strong>Trava obrigatória</strong>
-                    <small>Exigir trava ativa durante a operação.</small>
+                    <small>
+                      Exigir trava ativa durante a operação.
+                    </small>
                   </div>
 
                   <label className="config-switch">
@@ -281,7 +310,9 @@ function Config({ config, setConfig }) {
             <>
               <div className="config-section-title">
                 <h3>Central de notificações</h3>
-                <p>Defina os contatos para recebimento de alertas.</p>
+                <p>
+                  Defina os contatos para recebimento de alertas.
+                </p>
               </div>
 
               <div className="config-grid">
@@ -299,7 +330,9 @@ function Config({ config, setConfig }) {
                     onChange={handleChange}
                   />
 
-                  <small>Endereço responsável pelos alertas.</small>
+                  <small>
+                    Endereço responsável pelos alertas.
+                  </small>
                 </div>
 
                 <div className="config-field">
@@ -315,7 +348,9 @@ function Config({ config, setConfig }) {
                     onChange={handleChange}
                   />
 
-                  <small>Número para recebimento de mensagens.</small>
+                  <small>
+                    Número para recebimento de mensagens.
+                  </small>
                 </div>
 
                 <div className="config-option">
@@ -325,7 +360,9 @@ function Config({ config, setConfig }) {
 
                   <div className="config-option-info">
                     <strong>Alerta de sobrepressão</strong>
-                    <small>Notificar quando houver sobrepressão.</small>
+                    <small>
+                      Notificar quando houver sobrepressão.
+                    </small>
                   </div>
 
                   <label className="config-switch">
@@ -346,7 +383,9 @@ function Config({ config, setConfig }) {
 
                   <div className="config-option-info">
                     <strong>Falha de trava</strong>
-                    <small>Notificar falhas no sistema de trava.</small>
+                    <small>
+                      Notificar falhas no sistema de trava.
+                    </small>
                   </div>
 
                   <label className="config-switch">
@@ -367,7 +406,9 @@ function Config({ config, setConfig }) {
 
                   <div className="config-option-info">
                     <strong>Desvio da meta</strong>
-                    <small>Notificar quando o ciclo sair da meta.</small>
+                    <small>
+                      Notificar quando o ciclo sair da meta.
+                    </small>
                   </div>
 
                   <label className="config-switch">
@@ -390,7 +431,9 @@ function Config({ config, setConfig }) {
             <>
               <div className="config-section-title">
                 <h3>Preferências do sistema</h3>
-                <p>Personalize o idioma e as unidades de exibição.</p>
+                <p>
+                  Personalize o idioma e as unidades de exibição.
+                </p>
               </div>
 
               <div className="config-grid">
@@ -406,12 +449,20 @@ function Config({ config, setConfig }) {
                     value={formData.idioma}
                     onChange={handleChange}
                   >
-                    <option value="pt-BR">Português (Brasil)</option>
-                    <option value="en-US">English (US)</option>
-                    <option value="es-ES">Español</option>
+                    <option value="pt-BR">
+                      Português (Brasil)
+                    </option>
+                    <option value="en-US">
+                      English (US)
+                    </option>
+                    <option value="es-ES">
+                      Español
+                    </option>
                   </select>
 
-                  <small>Idioma utilizado na interface.</small>
+                  <small>
+                    Idioma utilizado na interface.
+                  </small>
                 </div>
 
                 <div className="config-field">
@@ -425,11 +476,17 @@ function Config({ config, setConfig }) {
                     value={formData.unidadePressao}
                     onChange={handleChange}
                   >
-                    <option value="bar">Bar (bar)</option>
-                    <option value="psi">PSI (lbf/in²)</option>
+                    <option value="bar">
+                      Bar (bar)
+                    </option>
+                    <option value="psi">
+                      PSI (lbf/in²)
+                    </option>
                   </select>
 
-                  <small>Unidade utilizada para exibir pressão.</small>
+                  <small>
+                    Unidade utilizada para exibir pressão.
+                  </small>
                 </div>
 
                 <div className="config-option">
@@ -439,7 +496,9 @@ function Config({ config, setConfig }) {
 
                   <div className="config-option-info">
                     <strong>Conexão SSL</strong>
-                    <small>Habilitar configuração SSL do gateway.</small>
+                    <small>
+                      Habilitar configuração SSL do gateway.
+                    </small>
                   </div>
 
                   <label className="config-switch">
