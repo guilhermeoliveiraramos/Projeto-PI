@@ -1,368 +1,311 @@
-# Projeto Integrador — Sistema de Monitoramento e Gestão Industrial
+# 📚 Sobre o Projeto
 
-## Sobre o Projeto
+O **Projeto Integrador (PI)** reúne desenvolvimento web, back-end, Ciência de Dados, banco de dados relacional e infraestrutura em nuvem em uma plataforma completa para monitoramento e análise de indicadores industriais de produção e vulcanização de pneus.
 
-O Projeto Integrador consiste no desenvolvimento de um sistema web para monitoramento e gestão de processos industriais, com foco no acompanhamento de ciclos de produção, medições, estoque de pneus, indicadores de desempenho e automação.
+🌐 **Acesse a aplicação online (Vercel):** https://monitoramento-industrial-pneus.vercel.app/#/
 
-A aplicação permite visualizar informações operacionais por meio de dashboards, importar dados através de arquivos CSV, gerenciar usuários e configurar parâmetros de funcionamento.
+### ☁️ Infraestrutura atual
 
-## Aplicação Online
+- **Frontend:** Vercel.
+- **Backend:** Render.
+- **Banco de Dados:** Aiven (MySQL).
 
-- **Frontend:** https://main.d38cr2xidv1dr6.amplifyapp.com/
-- **API:** https://i1t8o67d00.execute-api.us-east-1.amazonaws.com/api
+> ⚠️ **Observação sobre a AWS:** O projeto também utiliza conhecimentos e experiências adquiridos com a infraestrutura AWS Academy. Os serviços Amazon EC2, Amazon RDS, AWS Amplify e API Gateway foram utilizados anteriormente, mas atualmente estão desativados. A aplicação está hospedada na Vercel, Render e Aiven.
 
-> **Observação:** Os recursos da AWS Academy podem ficar disponíveis apenas durante os períodos de testes e apresentações.
+---
 
-## Tecnologias Utilizadas
+## 🎯 Objetivos
 
-### Backend
-- Java 17
-- Spring Boot
-- Spring Web
-- Spring Data JPA
-- Hibernate
-- MySQL
-- Maven
-- BCrypt
+- Aplicar conceitos de engenharia de software e arquitetura em nuvem em uma solução prática.
+- Importar, tratar e processar datasets industriais (`.csv`) em lote para geração de indicadores e dashboards interativos.
+- Desenvolver uma API REST com criptografia de senhas e controle de acesso baseado em cargos (**RBAC**).
+- Automatizar o build e o deploy do back-end (**CI/CD**) e orquestrar toda a aplicação em contêineres (**Docker & Docker Compose**).
+- Aplicar conhecimentos de infraestrutura em nuvem utilizando AWS e plataformas como Vercel, Render e Aiven.
 
-### Frontend
-- React
-- Vite
-- JavaScript
-- Axios
-- Recharts
+---
 
-### Banco de Dados
-- MySQL 8.0
-- Amazon RDS
+## 🏗 Arquitetura da Aplicação
 
-### Infraestrutura e DevOps
-- AWS Amplify
-- Amazon EC2
-- Amazon API Gateway
-- Docker
-- Docker Compose
-- Nginx
-- GitHub Actions
-- Linux Ubuntu
+A solução utiliza uma arquitetura desacoplada, com hospedagem atual na Vercel, Render e Aiven, além de experiência anterior com infraestrutura na **Amazon Web Services (AWS)** e suporte à execução local em contêineres.
 
-## Funcionalidades
+### 1. Arquitetura atual — Vercel, Render e Aiven
 
-### Dashboard
-- Visualização dos indicadores de produção.
-- Quantidade de ciclos realizados.
-- Temperatura média.
-- Consumo de energia.
-- Eficiência da produção.
-- Gráficos de desempenho e monitoramento.
-
-### Gestão de Ciclos
-- Consulta dos ciclos de produção.
-- Visualização dos dados operacionais.
-- Controle de status e desempenho.
-
-### Medições
-- Consulta das medições industriais.
-- Monitoramento de temperatura.
-- Monitoramento de pressão.
-- Monitoramento de vibração.
-- Acompanhamento do consumo energético.
-
-### Gestão de Pneus
-- Controle de estoque.
-- Consulta dos pneus cadastrados.
-- Acompanhamento das informações dos pneus.
-
-### Importação de Arquivos CSV
-- Importação de dados de produção.
-- Armazenamento dos registros no banco de dados.
-- Consulta dos arquivos importados.
-- Exclusão dos arquivos e dos registros relacionados.
-
-### Gestão de Usuários
-- Cadastro de usuários.
-- Edição de informações.
-- Controle de cargos e permissões.
-- Gerenciamento de usuários.
-
-### Configurações
-- Configuração da temperatura máxima.
-- Configuração da pressão crítica.
-- Definição da meta de tempo de ciclo.
-- Configuração de parâmetros operacionais.
-- Persistência das configurações no banco de dados.
-
-### Automação
-- Geração automática de registros.
-- Monitoramento dos parâmetros operacionais.
-- Identificação de condições de alerta e intertravamento.
-
-## Arquitetura do Sistema
-
-A aplicação utiliza uma arquitetura dividida em frontend, backend e banco de dados.
+- **Front-end (Vercel):** Interface web desenvolvida em **React (Vite)** com **Recharts**, hospedada na Vercel.
+- **Back-end (Render):** API REST desenvolvida em **Java 17 com Spring Boot** (`apiusuarios`), hospedada na plataforma Render.
+- **Banco de Dados (Aiven):** Instância **MySQL 8.0**, utilizada para armazenar as tabelas relacionais (`usuario`, `pneus`, `arquivos`, `ciclos`, `medicoes` e configurações).
 
 ```text
-                  USUÁRIO
-                     |
-                     v
-              FRONTEND REACT
-                     |
-                     v
-              API GATEWAY AWS
-                     |
-                     v
-             BACKEND SPRING BOOT
-                     |
-                     v
-                MYSQL RDS
+[ Usuário ]
+     |
+     v
+[ Front-end (Vercel) ]
+     |
+     v
+[ Spring Boot (Render) ]
+     |
+    JDBC
+     |
+     v
+[ MySQL (Aiven) ]
 ```
 
-### Frontend
-Desenvolvido em React com Vite, responsável pela interface gráfica, dashboards, gráficos e interação com o usuário.
+### 2. Arquitetura AWS — Infraestrutura anterior
 
-### Backend
-Desenvolvido em Java com Spring Boot, responsável pelas regras de negócio, processamento de dados, gerenciamento de usuários e comunicação com o banco de dados.
+A solução também contou com uma arquitetura hospedada na **Amazon Web Services (AWS)**.
 
-### Banco de Dados
-MySQL utilizado para armazenar usuários, pneus, arquivos, ciclos, medições e configurações.
+- **Front-end (AWS Amplify / Docker + Nginx):** Interface web desenvolvida em React (Vite) com Recharts, hospedada no Amplify ou servida via Nginx em contêiner.
+- **Gateway (Amazon API Gateway):** Implementado para disponibilizar em **HTTPS** a API que roda em **HTTP** na EC2. Assim, o front-end em HTTPS no Amplify consegue consumi-la sem bloqueio de conteúdo misto (*mixed content*) pelo navegador.
+- **Back-end (Amazon EC2 / systemd):** API REST desenvolvida em **Java 17 com Spring Boot** (`apiusuarios`), executada na EC2 (Ubuntu) como serviço `apiusuarios.service`. Para execução local, também pode rodar em contêiner Docker.
+- **Banco de Dados (Amazon RDS / MySQL 8.0):** Instância **MySQL** (`projetopi`) contendo as tabelas relacionais (`usuario`, `pneus`, `arquivos`, `ciclos` e `medicoes`).
 
-## Estrutura do Projeto
+**Fluxo da arquitetura AWS:**
+
+```text
+Nuvem:
+
+[ Usuário ]
+     |
+     v
+[ Front-end (AWS Amplify) ]
+     |
+   HTTPS
+     |
+     v
+[ Amazon API Gateway ]
+     |
+   HTTP
+     |
+     v
+[ Spring Boot (EC2 / systemd) ]
+     |
+    JDBC
+     |
+     v
+[ MySQL (RDS) ]
+```
+
+> ⚠️ **Status da AWS:** A infraestrutura AWS está atualmente desativada. Sua arquitetura permanece documentada como parte da experiência técnica e do desenvolvimento do projeto.
+
+### 3. Arquitetura Docker — Execução local
+
+O projeto também permite executar os serviços localmente utilizando Docker e Docker Compose.
+
+```text
+Docker:
+
+[ Usuário ]
+     |
+     v
+[ Front-end (Nginx) ]
+     |
+    HTTP
+     |
+     v
+[ Spring Boot ]
+     |
+    JDBC
+     |
+     v
+[ MySQL ]
+```
+
+* Requer ajustar a `baseURL` do front-end para a API local (ver a seção de execução com Docker).
+
+---
+
+## 💻 Tecnologias Utilizadas
+
+| Tecnologia | Aplicação no Projeto |
+| :--- | :--- |
+| **Java 17 & Spring Boot** | API RESTful, regras de negócio e processamento de CSV |
+| **Spring Security Crypto** | Criptografia de senhas com algoritmo **BCrypt** |
+| **React (Vite) & Recharts** | Interface web responsiva, paginação, tema claro/noturno e gráficos analíticos |
+| **MySQL 8.0** | Armazenamento relacional estruturado em nuvem com inserção em lote |
+| **Aiven** | Hospedagem atual do banco de dados MySQL |
+| **Vercel** | Hospedagem atual do front-end |
+| **Render** | Hospedagem atual do back-end |
+| **AWS Amplify & Amazon EC2** | Experiência com hospedagem do front-end e servidor de aplicação do back-end |
+| **Amazon RDS** | Experiência com banco de dados MySQL em nuvem |
+| **Amazon API Gateway** | Camada HTTPS para a API HTTP hospedada na EC2 |
+| **systemd** | Execução do back-end como serviço na EC2 |
+| **Docker & Docker Compose** | Orquestração completa dos serviços (*multi-stage build* para Java e React) |
+| **Git & GitHub Actions** | Controle de versão e pipeline de CI/CD (build e deploy do back-end) |
+
+---
+
+## 📂 Estrutura do Projeto
 
 ```text
 Projeto-PI/
-│
-├── backend/
+├── .github/workflows/       # Pipeline de CI/CD (ci-cd.yml)
+├── Frontend/                # Código-fonte da interface web (React + Vite)
 │   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/
-│   │   │   │   └── com/senai/apiusuarios/
-│   │   │   │       ├── controller/
-│   │   │   │       ├── model/
-│   │   │   │       ├── repository/
-│   │   │   │       └── service/
-│   │   │   │
-│   │   │   └── resources/
-│   │   │
-│   │   └── test/
-│   │
-│   ├── pom.xml
-│   └── mvnw.cmd
-│
-├── Frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── utils/
-│   │
-│   ├── package.json
-│   └── vite.config.js
-│
-├── docker-compose.yml
-├── README.md
-└── DOCUMENTACAO.md
+│   │   ├── components/      # Componentes reutilizáveis (StatCard, Paginacao, Efeitos)
+│   │   ├── pages/           # Telas do sistema (Login, Dashboard, Relatório, Dados, Usuários)
+│   │   └── services/        # Comunicação com a API (Axios)
+│   ├── Dockerfile           # Build multi-stage (Node + Nginx)
+│   └── nginx.conf           # Configuração de rotas SPA no Nginx
+├── backend/                 # API REST em Java (Spring Boot)
+│   ├── src/main/java/       # Controllers, Services, Models e Repositories
+│   ├── Dockerfile           # Build multi-stage (Maven + Eclipse Temurin JRE 17)
+│   └── pom.xml              # Dependências Maven
+├── docs/                    # Documentação e scripts SQL
+│   └── schema.sql           # Script de criação das tabelas e índices do banco
+├── docker-compose.yml       # Orquestração dos contêineres (db, backend, frontend)
+└── README.md
 ```
 
-## Banco de Dados
+---
 
-O sistema utiliza MySQL para armazenar os dados da aplicação.
+## 🔄 CI/CD e Deploy
 
-Principais tabelas:
+O workflow [`ci-cd.yml`](./.github/workflows/ci-cd.yml) foi desenvolvido para ser executado em todo **push** e **pull request** para a branch `main`.
 
-| Tabela | Descrição |
-|---|---|
-| usuario | Dados dos usuários |
-| pneus | Cadastro e estoque de pneus |
-| arquivos | Arquivos CSV importados |
-| ciclos | Registros dos ciclos de produção |
-| medicoes | Dados das medições industriais |
-| configuracoes | Parâmetros operacionais |
+| Job | O que faz | Quando roda |
+| :--- | :--- | :--- |
+| **Build Back-end** | Empacota o `.jar` com Java 17 e Maven (sem executar os testes) e o salva como artefato | Push e pull request |
+| **Build Front-end** | Instala as dependências (`npm ci`) e gera o build com Node.js 20 | Push e pull request |
+| **Deploy Back-end AWS** | Para o serviço na EC2, substitui o `.jar`, inicia o serviço e verifica após 15 segundos se está ativo | Configuração anterior de deploy AWS |
 
-## Executando o Projeto Localmente
+> ℹ️ O pipeline original foi desenvolvido para a infraestrutura AWS. Atualmente, a hospedagem é realizada pela integração do GitHub com Vercel e Render.
 
-### Pré-requisitos
+### Infraestrutura AWS — Deploy anterior
 
-- Java 17
-- Node.js
-- MySQL 8.0
-- Git
+O deploy original utilizava:
 
-### 1. Clonar o repositório
+- **Secrets do repositório** (*Settings → Secrets and variables → Actions*):
+  - `EC2_HOST`: endereço público da instância EC2.
+  - `EC2_SSH_KEY`: chave privada SSH do usuário `ubuntu`.
 
-```bash
-git clone URL_DO_REPOSITORIO
-cd Projeto-PI
+- **Na instância EC2:**
+  - Serviço `apiusuarios.service` configurado no systemd, com as variáveis de ambiente do banco (`DB_URL`, `DB_USER`, `DB_PASS`).
+  - Pasta `/home/ubuntu/Api`, onde o `.jar` era publicado.
+  - Usuário `ubuntu` com permissão para executar `sudo systemctl` sem senha.
+  - Instância ligada no momento do push.
+
+### Deploy atual — Vercel, Render e Aiven
+
+- **Vercel:** publicação do front-end conectado ao repositório GitHub.
+- **Render:** hospedagem e publicação do back-end Spring Boot.
+- **Aiven:** hospedagem do banco de dados MySQL utilizado pelo back-end.
+
+---
+
+## 🐳 Como Executar o Projeto com Docker (Recomendado)
+
+Com o **Docker Desktop** instalado e em execução, você pode subir toda a aplicação (Front-end, Back-end e Banco MySQL com o `schema.sql` já carregado) seguindo os passos abaixo:
+
+### 1. Configurar as Variáveis de Ambiente
+
+Crie um arquivo chamado `.env` na **raiz do projeto** (ao lado do `docker-compose.yml`) com o seguinte conteúdo:
+
+```env
+DB_ROOT_PASSWORD=sua_senha_root
+DB_NAME=projetopi
+DB_USER=root
+DB_PASS=sua_senha_root
+DB_URL=jdbc:mysql://db:3306/projetopi?createDatabaseIfNotExist=true&useSSL=false
+SERVER_PORT=8080
 ```
 
-### 2. Configurar o banco de dados
+### 2. Apontar o Front-end para a API Local
 
-Crie o banco de dados MySQL:
+Por padrão, o front-end consome a API configurada para o ambiente publicado. Para usar o back-end local, altere a `baseURL` em `Frontend/src/services/api.js` **antes do build**:
 
-```sql
-CREATE DATABASE projetopi;
+```js
+baseURL: 'http://localhost:8080/api',
 ```
 
-Configure as variáveis de ambiente utilizadas pelo backend.
+> ⚠️ Não envie essa alteração para a `main` sem verificar a configuração do ambiente publicado, pois o front-end precisa utilizar a URL correta da API.
 
-No PowerShell:
+### 3. Construir e Iniciar os Contêineres
 
-```powershell
-$env:DB_URL="jdbc:mysql://localhost:3306/projetopi?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-$env:DB_USER="root"
-$env:DB_PASS="sua_senha"
-```
-
-### 3. Executar o Backend
-
-Entre na pasta:
-
-```powershell
-cd backend
-```
-
-Execute:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-O backend ficará disponível em:
-
-```text
-http://localhost:8080
-```
-
-### 4. Executar o Frontend
-
-Abra outro terminal e entre na pasta:
-
-```powershell
-cd Frontend
-```
-
-Instale as dependências:
-
-```bash
-npm install
-```
-
-Execute:
-
-```bash
-npm run dev
-```
-
-O frontend ficará disponível no endereço informado pelo Vite, normalmente:
-
-```text
-http://localhost:5173
-```
-
-## Docker
-
-O projeto também possui configuração para execução utilizando Docker Compose.
-
-Para construir e iniciar os serviços:
+Na raiz do projeto (`Projeto-PI/`), execute:
 
 ```bash
 docker compose up -d --build
 ```
 
-Para parar os serviços:
+### 4. Acessar a Aplicação
+
+- **Front-end (Interface Web):** http://localhost
+- **Back-end (API REST):** http://localhost:8080
+
+Para encerrar os serviços:
 
 ```bash
 docker compose down
 ```
 
-Os endereços locais previstos são:
+---
 
-- Frontend: http://localhost
-- Backend: http://localhost:8080
+## ⚙️ Como Executar Manualmente (Sem Docker)
 
-## Deploy e Infraestrutura AWS
+**Pré-requisitos:** Java 17, Node.js 20.19 ou superior e MySQL 8.0.
 
-A aplicação utiliza serviços da Amazon Web Services para disponibilização online.
+### 1. Banco de Dados
 
-| Serviço | Responsabilidade |
-|---|---|
-| AWS Amplify | Hospedagem do frontend |
-| Amazon API Gateway | Entrada HTTPS para a API |
-| Amazon EC2 | Execução do backend |
-| Amazon RDS | Banco de dados MySQL |
+Execute o script `./docs/schema.sql` em uma instância MySQL local ou configure a conexão com o banco hospedado na Aiven.
 
-O backend é executado em uma instância Ubuntu EC2 como serviço Linux:
+Exemplo de conexão com a Aiven no PowerShell:
 
-```text
-apiusuarios.service
+```powershell
+$env:DB_URL="jdbc:mysql://SEU_HOST_AIVEN:SUA_PORTA/defaultdb?sslMode=REQUIRED"
+$env:DB_USER="SEU_USUARIO"
+$env:DB_PASS="SUA_SENHA"
 ```
 
-O banco de dados utiliza MySQL 8.0 hospedado no Amazon RDS.
+Substitua os valores pelos dados de conexão fornecidos no painel da Aiven.
 
-## CI/CD — GitHub Actions
+### 2. Back-end
 
-O projeto possui workflow de integração e entrega contínua em:
+O Spring Boot lê as configurações das variáveis de ambiente (o arquivo `.env` não é carregado automaticamente).
 
-```text
-.github/workflows/ci-cd.yml
-```
-
-O workflow executa etapas de:
-
-1. Build do backend utilizando Java 17 e Maven.
-2. Build do frontend utilizando Node.js.
-3. Geração do artefato JAR.
-4. Deploy do backend na EC2 após alterações na branch principal.
-5. Reinicialização do serviço da aplicação.
-
-Secrets utilizados no GitHub Actions:
-
-```text
-EC2_HOST
-EC2_SSH_KEY
-```
-
-As configurações de acesso ao banco são fornecidas ao backend por variáveis de ambiente.
-
-## Testes
-
-O backend possui testes automatizados executados pelo Maven.
-
-Para executar:
+No Windows (PowerShell):
 
 ```powershell
 cd backend
-.\mvnw.cmd test
+
+$env:DB_URL="jdbc:mysql://SEU_HOST_AIVEN:SUA_PORTA/defaultdb?sslMode=REQUIRED"
+$env:DB_USER="SEU_USUARIO"
+$env:DB_PASS="SUA_SENHA"
+
+.\mvnw.cmd spring-boot:run
 ```
 
-Para executar a compilação completa:
+Também é possível utilizar um banco MySQL local, ajustando a URL para `localhost:3306`.
 
-```powershell
-.\mvnw.cmd clean install
+### 3. Front-end
+
+Para usar a API local, ajuste a `baseURL` em `Frontend/src/services/api.js` para:
+
+```js
+baseURL: 'http://localhost:8080/api',
 ```
 
-## Segurança e Permissões
+Depois, instale as dependências e inicie o servidor de desenvolvimento:
 
-O sistema possui controle de acesso baseado em cargos:
-
-- **GERENTE:** gerenciamento administrativo e operações permitidas ao cargo.
-- **ENGENHEIRO:** acesso às funcionalidades operacionais e técnicas permitidas.
-- **OPERADOR:** acesso às funcionalidades de consulta permitidas.
-
-As senhas são armazenadas utilizando hash BCrypt.
-
-## Equipe
-
-| Integrante | Responsabilidade |
-|---|---|
-| Guilherme Oliveira | Full Stack, integração e infraestrutura AWS, Docker e CI/CD |
-| Breno Silva | Desenvolvimento Frontend, dashboards e experiência do usuário |
-| Pedro Vasconcelos | Ciência de Dados, tratamento e análise de indicadores |
-| Fabiano Silva | Requisitos, regras de negócio e definição do escopo |
-
-## Objetivo do Projeto
-
-Desenvolver uma solução web integrada para monitoramento e gestão industrial, aplicando conhecimentos de desenvolvimento Full Stack, banco de dados, engenharia de software, análise de dados, automação e infraestrutura em nuvem.
+```bash
+cd Frontend
+npm install
+npm run dev
+```
 
 ---
+
+## 👥 Equipe e Responsabilidades
+
+- **Guilherme Oliveira:** Desenvolvimento Full Stack, Integração, Infraestrutura AWS (Amplify, API Gateway, EC2, RDS), Vercel, Render, Aiven, Docker e CI/CD.
+- **Breno Silva:** Desenvolvimento Front-end, construção de dashboards e apoio na experiência do usuário.
+- **Pedro Vasconcelos:** Ciência de Dados, limpeza, tratamento e análise dos indicadores industriais.
+- **Fabiano Silva:** Levantamento de requisitos, regras de negócio e definição de escopo.
+
+---
+
+## 🚀 Resultado
+
+O Projeto Integrador reúne conhecimentos de desenvolvimento Full Stack, análise de dados industriais, banco de dados relacional, automação, containers e infraestrutura em nuvem.
+
+A experiência contempla a arquitetura AWS utilizada anteriormente e a infraestrutura atual com Vercel, Render e Aiven, demonstrando conhecimentos em desenvolvimento, implantação, integração e gerenciamento de aplicações web.
 
 **Projeto Integrador — SENAI**
