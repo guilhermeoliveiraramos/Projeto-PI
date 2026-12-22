@@ -11,7 +11,8 @@ import { Efeitos } from '../components/Efeitos';
 import { Dashboard } from '../pages/Dashboard';
 import Config from '../pages/Configuracoes';
 import { Historico } from '../pages/Historico';
-
+import { Maquinas } from '../pages/Maquinas';
+import { Automacao } from '../components/Automacao';
 // Componente que verifica se existe um usuário salvo no navegador
 function RotaPrivada({ children }) {
   const usuarioLogado = localStorage.getItem('usuarioLogado');
@@ -31,12 +32,14 @@ export function AppRoutes() {
 
         {/* Rotas internas protegidas (exigem login) */}
         <Route element={<RotaPrivada><MainLayout /></RotaPrivada>}>
+        <Route path="/maquinas" element={<Maquinas />} />
           <Route path="/inicio" element={<Home />} />
           <Route path="/pneus" element={<Pneus />} />
           <Route path="/ciclos" element={<Ciclos />} />
           <Route path="/medicoes" element={<Medicoes />} />
           <Route path="/arquivos" element={<Arquivos />} />
           <Route path="/usuarios" element={<Usuarios />} />
+          <Route path="/Automacao"element = {<Automacao/>}/>
           <Route path="/dashboard" element={<Dashboard/>}/>
           <Route
   path="/configuracoes"

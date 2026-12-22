@@ -33,6 +33,7 @@ export function MainLayout() {
     { path: '/usuarios', label: 'Usuários' },
     { path: '/dashboard', label: 'Dashboards' },
 { path: '/historico', label: 'Histórico' },
+{path: '/Maquinas', label: 'Maquinas'}
   ];
 
   return (

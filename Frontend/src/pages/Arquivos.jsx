@@ -52,18 +52,26 @@ export function Arquivos() {
       setImportando(false);
     }
   }
+async function handleExcluir(id) {
+  if (!(await confirmarExclusao())) return;
 
-  async function handleExcluir(id) {
-    if (await confirmarExclusao()) {
-      try {
-        await api.delete(`/arquivos/${id}`, { headers: headersAuth });
-        carregarDados();
-        alertaSucesso('Arquivo excluído!');
-      } catch (erro) {
-        alertaErro(erro.response?.data || 'Erro ao excluir arquivo.');
-      }
-    }
+  try {
+    await api.delete(`/arquivos/${id}`, {
+      headers: headersAuth
+    });
+
+    await carregarDados();
+
+    alertaSucesso('Arquivo excluído com sucesso!');
+  } catch (erro) {
+    console.error('Erro ao excluir arquivo:', erro);
+
+    alertaErro(
+      erro.response?.data ||
+      'Erro ao excluir arquivo.'
+    );
   }
+}
 
   return (
     <div>

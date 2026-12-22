@@ -1,3 +1,4 @@
+
 package com.senai.apiusuarios.model;
 
 import jakarta.persistence.*;
@@ -13,12 +14,17 @@ public class Ciclo {
     @Column(name = "id_ciclo", nullable = false)
     private Long idCiclo;
 
-    // Chave estrangeira referenciando PNEUS(id_pneu)
+    // Máquina responsável pelo ciclo
+    @ManyToOne
+    @JoinColumn(name = "id_maquina", nullable = true)
+    private Maquina maquina;
+
+    // Pneu utilizado no ciclo
     @ManyToOne
     @JoinColumn(name = "id_pneu", nullable = false)
     private Pneu pneu;
 
-    // Chave estrangeira referenciando ARQUIVOS(id_arquivo) - Permite nulo (Sim/Não no PDF)
+    // Arquivo relacionado ao ciclo
     @ManyToOne
     @JoinColumn(name = "id_arquivo", nullable = true)
     private Arquivo arquivo;
@@ -32,20 +38,26 @@ public class Ciclo {
     @Column(name = "status_ciclo", length = 50, nullable = false)
     private String statusCiclo;
 
-    @Column(name = "tempo_ciclo_min", precision = 8, scale = 2, nullable = true)
+    @Column(name = "tempo_ciclo_min", precision = 8, scale = 2)
     private BigDecimal tempoCicloMin;
 
-    @Column(name = "cura_pct", precision = 5, scale = 2, nullable = true)
+    @Column(name = "cura_pct", precision = 5, scale = 2)
     private BigDecimal curaPct;
 
-    @Column(name = "eficiencia_pct", precision = 5, scale = 2, nullable = true)
+    @Column(name = "eficiencia_pct", precision = 5, scale = 2)
     private BigDecimal eficienciaPct;
 
     public Ciclo() {
     }
 
-    public Ciclo(Long idCiclo, Pneu pneu, Arquivo arquivo, LocalDateTime dataHora, String turno, String statusCiclo, BigDecimal tempoCicloMin, BigDecimal curaPct, BigDecimal eficienciaPct) {
+    public Ciclo(Long idCiclo, Maquina maquina, Pneu pneu,
+                 Arquivo arquivo, LocalDateTime dataHora,
+                 String turno, String statusCiclo,
+                 BigDecimal tempoCicloMin, BigDecimal curaPct,
+                 BigDecimal eficienciaPct) {
+
         this.idCiclo = idCiclo;
+        this.maquina = maquina;
         this.pneu = pneu;
         this.arquivo = arquivo;
         this.dataHora = dataHora;
@@ -62,6 +74,14 @@ public class Ciclo {
 
     public void setIdCiclo(Long idCiclo) {
         this.idCiclo = idCiclo;
+    }
+
+    public Maquina getMaquina() {
+        return maquina;
+    }
+
+    public void setMaquina(Maquina maquina) {
+        this.maquina = maquina;
     }
 
     public Pneu getPneu() {

@@ -182,3 +182,23 @@
     border-right-color: var(--border);
   }
 }
+
+.config-automation-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 20px;
+}
+
+.config-automation-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+}
+
+.config-automation-info .config-option-icon {
+  flex-shrink: 0;
+}

@@ -1,9 +1,13 @@
+
 package com.senai.apiusuarios.controller;
 
 import com.senai.apiusuarios.model.*;
 import com.senai.apiusuarios.repository.*;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,9 +39,13 @@ public class ArquivoController {
     private MedicaoRepository medicaoRepository;
 
     private boolean ehGerente(Long idUsuarioLogado) {
-        if (idUsuarioLogado == null) return false;
+        if (idUsuarioLogado == null) {
+            return false;
+        }
+
         return usuarioRepository.findById(idUsuarioLogado)
-                .map(u -> u.getCargo() != null && u.getCargo().equalsIgnoreCase(Cargo.GERENTE.name()))
+                .map(u -> u.getCargo() != null &&
+                        u.getCargo().equalsIgnoreCase(Cargo.GERENTE.name()))
                 .orElse(false);
     }
 
@@ -47,163 +55,245 @@ public class ArquivoController {
     }
 
     @PostMapping("/importar")
+    @Transactional(rollbackFor = Exception.class)
     public ResponseEntity<?> importarCsv(
             @RequestParam("file") MultipartFile file,
-            @RequestHeader(value = "X-User-Id", required = false) Long idUsuarioLogado) {
+            @RequestHeader(value = "X-User-Id", required = false)
+            Long idUsuarioLogado) {
 
         if (!ehGerente(idUsuarioLogado)) {
-            return ResponseEntity.status(403).body("Sem permissão! Apenas Gerentes podem importar arquivos CSV.");
+            return ResponseEntity.status(403)
+                    .body("Sem permissão! Apenas Gerentes podem importar arquivos CSV.");
         }
 
-        if (file.isEmpty()) {
-            return ResponseEntity.badRequest().body("Selecione um arquivo CSV válido!");
+        if (file == null || file.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body("Selecione um arquivo CSV válido!");
         }
 
         try {
-            Usuario usuario = usuarioRepository.findById(idUsuarioLogado).orElse(null);
+            Usuario usuario = usuarioRepository.findById(idUsuarioLogado)
+                    .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
 
-            // 1. Salva o registro do Arquivo no RDS
+            // Salva o registro do arquivo.
             Arquivo arquivo = new Arquivo();
             arquivo.setNomeArquivo(file.getOriginalFilename());
             arquivo.setUsuario(usuario);
             arquivo = repository.save(arquivo);
 
-            // Cache de pneus já cadastrados no RDS
+            // Carrega os pneus existentes.
             Map<String, Pneu> mapaPneus = new HashMap<>();
+
             for (Pneu p : pneuRepository.findAll()) {
-                mapaPneus.put(p.getModeloPneu().trim().toLowerCase(), p);
+                mapaPneus.put(
+                        p.getModeloPneu().trim().toLowerCase(),
+                        p
+                );
             }
 
             List<Ciclo> listaCiclos = new ArrayList<>();
             List<Medicao> listaMedicoes = new ArrayList<>();
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+            DateTimeFormatter formatter =
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
             try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+                    new InputStreamReader(
+                            file.getInputStream(),
+                            StandardCharsets.UTF_8))) {
 
-                String linha = reader.readLine(); // Pula o cabeçalho
+                // Pula o cabeçalho.
+                String linha = reader.readLine();
 
                 while ((linha = reader.readLine()) != null) {
-                    if (linha.isBlank()) continue;
+
+                    if (linha.isBlank()) {
+                        continue;
+                    }
 
                     String[] col = linha.split(",");
-                    if (col.length < 13) continue;
 
-                    // Coluna 2: modelo_pneu
+                    if (col.length < 13) {
+                        throw new RuntimeException(
+                                "Linha inválida no CSV: " + linha
+                        );
+                    }
+
                     String modeloBruto = col[2].trim();
                     String chavePneu = modeloBruto.toLowerCase();
 
+                    // Busca ou cadastra o pneu.
                     Pneu pneu = mapaPneus.get(chavePneu);
+
                     if (pneu == null) {
                         pneu = new Pneu();
                         pneu.setModeloPneu(modeloBruto);
                         pneu.setQuantidade(1);
+
                         pneu = pneuRepository.save(pneu);
                         mapaPneus.put(chavePneu, pneu);
+
                     } else {
-                        pneu.setQuantidade((pneu.getQuantidade() != null ? pneu.getQuantidade() : 0) + 1);
+                        pneu.setQuantidade(
+                                (pneu.getQuantidade() != null
+                                        ? pneu.getQuantidade()
+                                        : 0) + 1
+                        );
                     }
 
-                    // Cria o Ciclo vinculado ao Arquivo e ao Pneu
+                    // Cria o ciclo.
                     Ciclo ciclo = new Ciclo();
-                    ciclo.setDataHora(LocalDateTime.parse(col[1].trim(), formatter));
+
+                    ciclo.setDataHora(
+                            LocalDateTime.parse(col[1].trim(), formatter)
+                    );
+
                     ciclo.setPneu(pneu);
                     ciclo.setArquivo(arquivo);
                     ciclo.setTurno(col[3].trim());
 
                     String status = col[4].trim();
-                    ciclo.setStatusCiclo(status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase());
-                    ciclo.setTempoCicloMin(new BigDecimal(col[7].trim()));
-                    ciclo.setCuraPct(new BigDecimal(col[11].trim()));
-                    ciclo.setEficienciaPct(new BigDecimal(col[12].trim()));
 
-                    // Cria a Medição vinculada ao Ciclo
+                    ciclo.setStatusCiclo(
+                            status.substring(0, 1).toUpperCase()
+                                    + status.substring(1).toLowerCase()
+                    );
+
+                    ciclo.setTempoCicloMin(
+                            new BigDecimal(col[7].trim())
+                    );
+
+                    ciclo.setCuraPct(
+                            new BigDecimal(col[11].trim())
+                    );
+
+                    ciclo.setEficienciaPct(
+                            new BigDecimal(col[12].trim())
+                    );
+
+                    // Cria a medição vinculada ao ciclo.
                     Medicao medicao = new Medicao();
-                    medicao.setCiclo(ciclo);
-                    medicao.setTemperaturaC(new BigDecimal(col[5].trim()));
-                    medicao.setPressaoBar(new BigDecimal(col[6].trim()));
-                    medicao.setTempoValvula(new BigDecimal(col[8].trim()));
-                    medicao.setVibracaoMmS(new BigDecimal(col[9].trim()));
-                    medicao.setConsumoKwh(new BigDecimal(col[10].trim()));
 
+                    medicao.setCiclo(ciclo);
+
+                    medicao.setTemperaturaC(
+                            new BigDecimal(col[5].trim())
+                    );
+
+                    medicao.setPressaoBar(
+                            new BigDecimal(col[6].trim())
+                    );
+
+                    medicao.setTempoValvula(
+                            new BigDecimal(col[8].trim())
+                    );
+
+                    medicao.setVibracaoMmS(
+                            new BigDecimal(col[9].trim())
+                    );
+
+                    medicao.setConsumoKwh(
+                            new BigDecimal(col[10].trim())
+                    );
 
                     listaCiclos.add(ciclo);
                     listaMedicoes.add(medicao);
                 }
             }
 
-            // Envia tudo em lote para o Amazon RDS
+            // Salva os dados em lote.
             pneuRepository.saveAll(mapaPneus.values());
             cicloRepository.saveAll(listaCiclos);
             medicaoRepository.saveAll(listaMedicoes);
 
-            return ResponseEntity.ok("Salvo no RDS com sucesso! " + listaCiclos.size() + " ciclos e medições importados.");
+            return ResponseEntity.ok(
+                    "Importação concluída com sucesso! "
+                            + listaCiclos.size()
+                            + " ciclos e medições importados."
+            );
+
         } catch (Exception e) {
+
+            // Garante que toda a transação seja desfeita.
+            TransactionAspectSupport.currentTransactionStatus()
+                    .setRollbackOnly();
+
             e.printStackTrace();
-            return ResponseEntity.badRequest().body("Erro ao importar CSV para o RDS: " + e.getMessage());
+
+            return ResponseEntity.badRequest()
+                    .body("Erro ao importar CSV: " + e.getMessage());
         }
     }
 
     @PostMapping
     public ResponseEntity<?> criar(
             @RequestBody Arquivo arquivo,
-            @RequestHeader(value = "X-User-Id", required = false) Long idUsuarioLogado) {
+            @RequestHeader(value = "X-User-Id", required = false)
+            Long idUsuarioLogado) {
 
         if (!ehGerente(idUsuarioLogado)) {
-            return ResponseEntity.status(403).body("Sem permissão! Apenas Gerentes podem cadastrar arquivos.");
+            return ResponseEntity.status(403)
+                    .body("Sem permissão! Apenas Gerentes podem cadastrar arquivos.");
         }
+
         return ResponseEntity.ok(repository.save(arquivo));
     }
 
     @GetMapping("/{id}")
-    public Arquivo buscarPorId(@PathVariable Long id) {
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Arquivo não encontrado"));
+    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+
+        return repository.findById(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(
             @PathVariable Long id,
             @RequestBody Arquivo arquivo,
-            @RequestHeader(value = "X-User-Id", required = false) Long idUsuarioLogado) {
+            @RequestHeader(value = "X-User-Id", required = false)
+            Long idUsuarioLogado) {
 
         if (!ehGerente(idUsuarioLogado)) {
-            return ResponseEntity.status(403).body("Sem permissão! Apenas Gerentes podem editar arquivos.");
+            return ResponseEntity.status(403)
+                    .body("Sem permissão! Apenas Gerentes podem editar arquivos.");
         }
+
+        // Verifica se o arquivo existe.
+        if (!repository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
         arquivo.setIdArquivo(id);
+
         return ResponseEntity.ok(repository.save(arquivo));
     }
 
-       @DeleteMapping("/{id}")
-    @org.springframework.transaction.annotation.Transactional
+    @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<?> excluir(
             @PathVariable Long id,
-            @RequestHeader(value = "X-User-Id", required = false) Long idUsuarioLogado) {
+            @RequestHeader(value = "X-User-Id", required = false)
+            Long idUsuarioLogado) {
 
         if (!ehGerente(idUsuarioLogado)) {
-            return ResponseEntity.status(403).body("Sem permissão! Apenas Gerentes podem excluir arquivos.");
+            return ResponseEntity.status(403)
+                    .body("Sem permissão! Apenas Gerentes podem excluir arquivos.");
         }
 
-        // 1. Busca os ciclos vinculados a esse arquivo
-        List<Ciclo> ciclosDoArquivo = cicloRepository.findAll().stream()
-                .filter(c -> c.getArquivo() != null && id.equals(c.getArquivo().getIdArquivo()))
-                .toList();
+        if (!repository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
 
-        java.util.Set<Long> idsCiclos = ciclosDoArquivo.stream()
-                .map(Ciclo::getIdCiclo)
-                .collect(java.util.stream.Collectors.toSet());
+        // Primeiro exclui as medições.
+        medicaoRepository.excluirPorArquivo(id);
 
-        // 2. Apaga primeiro as medições desses ciclos
-        List<Medicao> medicoesParaApagar = medicaoRepository.findAll().stream()
-                .filter(m -> m.getCiclo() != null && idsCiclos.contains(m.getCiclo().getIdCiclo()))
-                .toList();
-        medicaoRepository.deleteAll(medicoesParaApagar);
+        // Depois exclui os ciclos.
+        cicloRepository.excluirPorArquivo(id);
 
-        // 3. Apaga os ciclos do arquivo
-        cicloRepository.deleteAll(ciclosDoArquivo);
-
-        // 4. Apaga o arquivo
+        // Por último, exclui o arquivo.
         repository.deleteById(id);
-        return ResponseEntity.ok().build();
+
+        return ResponseEntity.ok("Arquivo excluído com sucesso!");
     }
 }
-

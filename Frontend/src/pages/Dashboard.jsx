@@ -1,4 +1,6 @@
+
 import { useState, useEffect, useMemo, useCallback } from 'react';
+
 import {
     ResponsiveContainer,
     LineChart,
@@ -29,14 +31,27 @@ const CONFIG_PADRAO = {
     travaObrigatoria: true
 };
 
+// ==========================================
+// CORES DOS GRÁFICOS
+// ==========================================
 
-const CORES_STATUS = ['#22c55e', '#f59e0b', '#ef4444'];
+const CORES_STATUS = [
+    '#22c55e',
+    '#f59e0b',
+    '#ef4444'
+];
 
 const CORES_MODELOS = [
     '#38bdf8',
     '#22c55e',
     '#f59e0b',
-    '#a855f7'
+    '#a855f7',
+    '#ec4899',
+    '#14b8a6',
+    '#f97316',
+    '#8b5cf6',
+    '#eab308',
+    '#06b6d4'
 ];
 
 // ==========================================
@@ -46,11 +61,13 @@ const CORES_MODELOS = [
 export function Dashboard() {
 
     const [resumo, setResumo] = useState(null);
+
     const [atualizacaoAutomatica, setAtualizacaoAutomatica] = useState(true);
+
     const [ultimaAtualizacao, setUltimaAtualizacao] = useState(null);
 
-
     const [filtroArquivo, setFiltroArquivo] = useState('TODOS');
+
     const [filtroTurno, setFiltroTurno] = useState('TODOS');
 
     const [unidadePressao, setUnidadePressao] = useState('bar');
@@ -58,6 +75,7 @@ export function Dashboard() {
     const [aba, setAba] = useState('pressao');
 
     const [carregando, setCarregando] = useState(true);
+
     const [erro, setErro] = useState('');
 
     // ==========================================
@@ -105,20 +123,23 @@ export function Dashboard() {
     // ==========================================
 
     useEffect(() => {
+
         carregarDados();
+
     }, [carregarDados]);
 
     // ==========================================
-    // ATUALIZAÇÃO AUTOMÁTICA A CADA 5 SEGUNDOS
+    // ATUALIZAÇÃO AUTOMÁTICA A CADA 10 SEGUNDOS
     // ==========================================
 
-    // ATUALIZAÇÃO AUTOMÁTICA A CADA 10 SEGUNDOS
-
     useEffect(() => {
+
         if (!atualizacaoAutomatica) return;
 
         const intervalo = setInterval(() => {
+
             carregarDados();
+
         }, 10000);
 
         return () => clearInterval(intervalo);
@@ -205,10 +226,12 @@ export function Dashboard() {
 
         return medicoes.slice(-15).map((m, idx) => {
 
+            const dataHora = m.ciclo?.dataHora;
+
             return {
 
-                label: m.dataHora
-                    ? String(m.dataHora).slice(11, 16)
+                label: dataHora
+                    ? String(dataHora).slice(11, 16)
                     : `#${m.idMedicao || idx + 1}`,
 
                 pressao: fmtPressao(
@@ -217,15 +240,11 @@ export function Dashboard() {
                     0
                 ),
 
-                vibracao:
-                    Number(m.vibracaoMmS) || 0,
+                vibracao: Number(m.vibracaoMmS) || 0,
 
-                consumoDiv10:
-                    Number(
-                        (
-                            (Number(m.consumoKwh) || 0) / 10
-                        ).toFixed(2)
-                    )
+                consumoDiv10: Number(
+                    ((Number(m.consumoKwh) || 0) / 10).toFixed(2)
+                )
 
             };
 
@@ -239,32 +258,28 @@ export function Dashboard() {
 
     const dadosStatus = useMemo(() => {
 
+        const status = resumo?.ciclosPorStatus || {};
+
         return [
 
             {
                 name: 'Normal',
-                value: ciclos.filter(
-                    c => c.statusCiclo === 'Normal'
-                ).length
+                value: Number(status['Normal'] || 0)
             },
 
             {
                 name: 'Alerta',
-                value: ciclos.filter(
-                    c => c.statusCiclo === 'Alerta'
-                ).length
+                value: Number(status['Alerta'] || 0)
             },
 
             {
                 name: 'Intertravado',
-                value: ciclos.filter(
-                    c => c.statusCiclo === 'Intertravado'
-                ).length
+                value: Number(status['Intertravado'] || 0)
             }
 
         ];
 
-    }, [ciclos]);
+    }, [resumo]);
 
     // ==========================================
     // MODELOS DE PNEUS
@@ -272,47 +287,17 @@ export function Dashboard() {
 
     const dadosModelos = useMemo(() => {
 
-        const contar = (termo) => {
+        const modelos = resumo?.ciclosPorModelo || {};
 
-            return ciclos.filter((c) => {
+        return Object.entries(modelos).map(([nome, quantidade]) => ({
 
-                const modelo = (
-                    c.pneu?.modeloPneu ||
-                    c.modeloPneu ||
-                    ''
-                ).toLowerCase();
+            name: nome,
 
-                return modelo.includes(termo);
+            value: Number(quantidade || 0)
 
-            }).length;
+        }));
 
-        };
-
-        return [
-
-            {
-                name: 'Passeio',
-                value: contar('passeio')
-            },
-
-            {
-                name: 'SUV',
-                value: contar('suv')
-            },
-
-            {
-                name: 'Utilitário',
-                value: contar('utilit')
-            },
-
-            {
-                name: 'Carga',
-                value: contar('carga')
-            }
-
-        ];
-
-    }, [ciclos]);
+    }, [resumo]);
 
     // ==========================================
     // DESEMPENHO POR TURNO
@@ -320,40 +305,40 @@ export function Dashboard() {
 
     const dadosTurnos = useMemo(() => {
 
-        const turnos = [
-            'Manhã',
-            'Tarde',
-            'Noite'
-        ];
+        const turnos = ['Manhã', 'Tarde', 'Noite'];
 
         return turnos.map((tn) => {
 
-            const lista = ciclos.filter(
-                c => c.turno === tn
+            const ciclosDoTurno = ciclos.filter(
+                c => c.turno?.toLowerCase() === tn.toLowerCase()
             );
 
-            const mediaEfic = lista.length
-                ? Number(
-                    (
-                        lista.reduce(
-                            (acc, item) =>
-                                acc + (Number(item.eficienciaPct) || 0),
-                            0
-                        ) / lista.length
-                    ).toFixed(1)
-                )
+            const medicoesDoTurno = medicoes.filter(
+                m => m.ciclo?.turno?.toLowerCase() === tn.toLowerCase()
+            );
+
+            const mediaEfic = ciclosDoTurno.length
+
+                ? Number((
+                    ciclosDoTurno.reduce(
+                        (acc, item) =>
+                            acc + (Number(item.eficienciaPct) || 0),
+                        0
+                    ) / ciclosDoTurno.length
+                ).toFixed(1))
+
                 : 0;
 
-            const mediaKwh = lista.length
-                ? Number(
-                    (
-                        lista.reduce(
-                            (acc, item) =>
-                                acc + (Number(item.consumoKwh) || 0),
-                            0
-                        ) / lista.length
-                    ).toFixed(1)
-                )
+            const mediaKwh = medicoesDoTurno.length
+
+                ? Number((
+                    medicoesDoTurno.reduce(
+                        (acc, item) =>
+                            acc + (Number(item.consumoKwh) || 0),
+                        0
+                    ) / medicoesDoTurno.length
+                ).toFixed(1))
+
                 : 0;
 
             return {
@@ -368,13 +353,15 @@ export function Dashboard() {
 
         });
 
-    }, [ciclos]);
+    }, [ciclos, medicoes]);
 
     // ==========================================
     // ESTATÍSTICAS GERAIS
     // ==========================================
 
-    const totalCiclos = ciclos.length;
+    const totalCiclos = Number(
+        resumo?.totalCiclos ?? ciclos.length
+    );
 
     const ciclosNormais = dadosStatus[0].value;
 
@@ -382,17 +369,9 @@ export function Dashboard() {
 
     const ciclosIntertravados = dadosStatus[2].value;
 
-    const eficienciaGeral = totalCiclos
-        ? Number(
-            (
-                ciclos.reduce(
-                    (acc, c) =>
-                        acc + (Number(c.eficienciaPct) || 0),
-                    0
-                ) / totalCiclos
-            ).toFixed(1)
-        )
-        : 0;
+    const eficienciaGeral = Number(
+        resumo?.mediaEficiencia ?? 0
+    );
 
     // ==========================================
     // ESTILOS
@@ -511,9 +490,7 @@ export function Dashboard() {
                     <h2 style={{
                         marginBottom: '5px'
                     }}>
-
                         Visão Geral de Operação
-
                     </h2>
 
                     <p style={{
@@ -613,7 +590,12 @@ export function Dashboard() {
                         style={btnStyle(false)}
                         onClick={() => setAtualizacaoAutomatica(prev => !prev)}
                     >
-                        {atualizacaoAutomatica ? '⏸ Parar automático' : '▶ Iniciar automático'}
+
+                        {atualizacaoAutomatica
+                            ? '⏸ Parar automático'
+                            : '▶ Iniciar automático'
+                        }
+
                     </button>
 
                     <button
@@ -681,11 +663,7 @@ export function Dashboard() {
                         fontWeight: '600'
                     }}>
 
-                        Temp. Molde
-
-                        {' '}
-
-                        (Máx. {CONFIG_PADRAO.tempMaxima}°C)
+                        Temp. Molde (Máx. {CONFIG_PADRAO.tempMaxima}°C)
 
                     </span>
 
@@ -725,11 +703,7 @@ export function Dashboard() {
                         fontWeight: '600'
                     }}>
 
-                        Tempo de Ciclo
-
-                        {' '}
-
-                        (Meta: {CONFIG_PADRAO.tempoCicloMeta} min)
+                        Tempo de Ciclo (Meta: {CONFIG_PADRAO.tempoCicloMeta} min)
 
                     </span>
 
@@ -857,9 +831,7 @@ export function Dashboard() {
                             color: corTexto,
                             fontSize: '0.8rem'
                         }}>
-
                             Total de ciclos
-
                         </span>
 
                         <h2 style={{ margin: '5px 0' }}>
@@ -874,18 +846,14 @@ export function Dashboard() {
                             color: corTexto,
                             fontSize: '0.8rem'
                         }}>
-
                             Ciclos normais
-
                         </span>
 
                         <h2 style={{
                             margin: '5px 0',
                             color: '#22c55e'
                         }}>
-
                             {ciclosNormais}
-
                         </h2>
 
                     </div>
@@ -896,18 +864,14 @@ export function Dashboard() {
                             color: corTexto,
                             fontSize: '0.8rem'
                         }}>
-
                             Ciclos em alerta
-
                         </span>
 
                         <h2 style={{
                             margin: '5px 0',
                             color: '#f59e0b'
                         }}>
-
                             {ciclosAlerta}
-
                         </h2>
 
                     </div>
@@ -918,18 +882,14 @@ export function Dashboard() {
                             color: corTexto,
                             fontSize: '0.8rem'
                         }}>
-
                             Intertravados
-
                         </span>
 
                         <h2 style={{
                             margin: '5px 0',
                             color: '#ef4444'
                         }}>
-
                             {ciclosIntertravados}
-
                         </h2>
 
                     </div>
@@ -940,18 +900,14 @@ export function Dashboard() {
                             color: corTexto,
                             fontSize: '0.8rem'
                         }}>
-
                             Eficiência média
-
                         </span>
 
                         <h2 style={{
                             margin: '5px 0',
                             color: '#38bdf8'
                         }}>
-
                             {eficienciaGeral}%
-
                         </h2>
 
                     </div>
@@ -994,18 +950,14 @@ export function Dashboard() {
                             style={btnStyle(aba === 'pressao')}
                             onClick={() => setAba('pressao')}
                         >
-
                             Pressão
-
                         </button>
 
                         <button
                             style={btnStyle(aba === 'metas')}
                             onClick={() => setAba('metas')}
                         >
-
                             Distribuição e Metas
-
                         </button>
 
                     </div>
@@ -1024,7 +976,8 @@ export function Dashboard() {
 
                         <div style={{
                             width: '100%',
-                            height: '340px'
+                            height: '340px',
+                            minWidth: 0
                         }}>
 
                             <ResponsiveContainer
@@ -1093,13 +1046,17 @@ export function Dashboard() {
 
                     <div style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                        gap: '1.5rem'
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                        gap: '1.5rem',
+                        width: '100%'
                     }}>
 
                         {/* STATUS DOS CICLOS */}
 
-                        <div>
+                        <div style={{
+                            minWidth: 0,
+                            overflow: 'hidden'
+                        }}>
 
                             <h4 style={{
                                 textAlign: 'center',
@@ -1113,7 +1070,8 @@ export function Dashboard() {
 
                             <div style={{
                                 width: '100%',
-                                height: '280px'
+                                height: '280px',
+                                minWidth: 0
                             }}>
 
                                 <ResponsiveContainer
@@ -1128,8 +1086,8 @@ export function Dashboard() {
                                             dataKey="value"
                                             nameKey="name"
                                             cx="50%"
-                                            cy="50%"
-                                            outerRadius={90}
+                                            cy="45%"
+                                            outerRadius={85}
                                             label
                                             isAnimationActive={true}
                                             animationBegin={0}
@@ -1141,7 +1099,7 @@ export function Dashboard() {
 
                                                 <Cell
                                                     key={item.name}
-                                                    fill={CORES_STATUS[index]}
+                                                    fill={CORES_STATUS[index % CORES_STATUS.length]}
                                                 />
 
                                             ))}
@@ -1162,7 +1120,10 @@ export function Dashboard() {
 
                         {/* MODELOS DE PNEUS */}
 
-                        <div>
+                        <div style={{
+                            minWidth: 0,
+                            overflow: 'hidden'
+                        }}>
 
                             <h4 style={{
                                 textAlign: 'center',
@@ -1176,7 +1137,8 @@ export function Dashboard() {
 
                             <div style={{
                                 width: '100%',
-                                height: '280px'
+                                height: '280px',
+                                minWidth: 0
                             }}>
 
                                 <ResponsiveContainer
@@ -1191,8 +1153,8 @@ export function Dashboard() {
                                             dataKey="value"
                                             nameKey="name"
                                             cx="50%"
-                                            cy="50%"
-                                            outerRadius={90}
+                                            cy="45%"
+                                            outerRadius={85}
                                             label
                                             isAnimationActive={true}
                                             animationBegin={0}
@@ -1204,7 +1166,11 @@ export function Dashboard() {
 
                                                 <Cell
                                                     key={item.name}
-                                                    fill={CORES_MODELOS[index]}
+                                                    fill={
+                                                        CORES_MODELOS[
+                                                            index % CORES_MODELOS.length
+                                                        ]
+                                                    }
                                                 />
 
                                             ))}
@@ -1233,36 +1199,43 @@ export function Dashboard() {
 
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 350px), 1fr))',
                 gap: '1.5rem',
-                marginBottom: '1.5rem'
+                marginBottom: '1.5rem',
+                width: '100%',
+                alignItems: 'stretch'
             }}>
 
                 {/* SAÚDE DA MÁQUINA */}
 
-                <div style={cardStyle}>
+                <div style={{
+                    ...cardStyle,
+                    minWidth: 0,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    overflow: 'hidden',
+                    position: 'relative'
+                }}>
 
                     <h3 style={{
                         ...tituloGrafico,
                         marginTop: 0
                     }}>
-
                         Saúde da Máquina
-
                     </h3>
 
                     <p style={{
                         color: corTexto,
                         fontSize: '0.8rem'
                     }}>
-
                         Vibração vs Consumo
-
                     </p>
 
                     <div style={{
                         width: '100%',
-                        height: '300px'
+                        height: 300,
+                        minWidth: 0,
+                        position: 'relative'
                     }}>
 
                         <ResponsiveContainer
@@ -1270,7 +1243,15 @@ export function Dashboard() {
                             height="100%"
                         >
 
-                            <LineChart data={dadosLinha}>
+                            <LineChart
+                                data={dadosLinha}
+                                margin={{
+                                    top: 10,
+                                    right: 10,
+                                    left: 0,
+                                    bottom: 10
+                                }}
+                            >
 
                                 <CartesianGrid
                                     strokeDasharray="3 3"
@@ -1304,10 +1285,8 @@ export function Dashboard() {
                                     name="Vibração (mm/s)"
                                     stroke="#38bdf8"
                                     strokeWidth={2}
-                                    isAnimationActive={true}
-                                    animationBegin={0}
-                                    animationDuration={1200}
-                                    animationEasing="ease-in-out"
+                                    dot={false}
+                                    isAnimationActive={false}
                                 />
 
                                 <Line
@@ -1317,10 +1296,8 @@ export function Dashboard() {
                                     name="Consumo / 10"
                                     stroke="#a855f7"
                                     strokeWidth={2}
-                                    isAnimationActive={true}
-                                    animationBegin={0}
-                                    animationDuration={1200}
-                                    animationEasing="ease-in-out"
+                                    dot={false}
+                                    isAnimationActive={false}
                                 />
 
                             </LineChart>
@@ -1333,29 +1310,34 @@ export function Dashboard() {
 
                 {/* DESEMPENHO POR TURNO */}
 
-                <div style={cardStyle}>
+                <div style={{
+                    ...cardStyle,
+                    minWidth: 0,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    overflow: 'hidden',
+                    position: 'relative'
+                }}>
 
                     <h3 style={{
                         ...tituloGrafico,
                         marginTop: 0
                     }}>
-
                         Média por Turno
-
                     </h3>
 
                     <p style={{
                         color: corTexto,
                         fontSize: '0.8rem'
                     }}>
-
                         Eficiência vs Consumo
-
                     </p>
 
                     <div style={{
                         width: '100%',
-                        height: '300px'
+                        height: 300,
+                        minWidth: 0,
+                        position: 'relative'
                     }}>
 
                         <ResponsiveContainer
@@ -1363,7 +1345,16 @@ export function Dashboard() {
                             height="100%"
                         >
 
-                            <BarChart data={dadosTurnos}>
+                            <BarChart
+                                data={dadosTurnos}
+                                margin={{
+                                    top: 10,
+                                    right: 10,
+                                    left: 0,
+                                    bottom: 10
+                                }}
+                                barCategoryGap="25%"
+                            >
 
                                 <CartesianGrid
                                     strokeDasharray="3 3"
@@ -1377,6 +1368,7 @@ export function Dashboard() {
 
                                 <YAxis
                                     stroke={corTexto}
+                                    domain={[0, 'auto']}
                                 />
 
                                 <Tooltip />
@@ -1388,10 +1380,7 @@ export function Dashboard() {
                                     name="Eficiência (%)"
                                     fill="#38bdf8"
                                     radius={[6, 6, 0, 0]}
-                                    isAnimationActive={true}
-                                    animationBegin={0}
-                                    animationDuration={1200}
-                                    animationEasing="ease-in-out"
+                                    isAnimationActive={false}
                                 />
 
                                 <Bar
@@ -1399,10 +1388,7 @@ export function Dashboard() {
                                     name="Consumo Médio (kWh)"
                                     fill="#6366f1"
                                     radius={[6, 6, 0, 0]}
-                                    isAnimationActive={true}
-                                    animationBegin={0}
-                                    animationDuration={1200}
-                                    animationEasing="ease-in-out"
+                                    isAnimationActive={false}
                                 />
 
                             </BarChart>
@@ -1431,9 +1417,7 @@ export function Dashboard() {
                     <strong style={{
                         fontSize: '0.9rem'
                     }}>
-
                         Monitoramento Operacional
-
                     </strong>
 
                     <p style={{
@@ -1441,9 +1425,7 @@ export function Dashboard() {
                         fontSize: '0.8rem',
                         marginBottom: 0
                     }}>
-
                         Dados carregados diretamente do sistema.
-
                     </p>
 
                 </div>
@@ -1453,7 +1435,7 @@ export function Dashboard() {
                     fontSize: '0.8rem'
                 }}>
 
-                    Total de medições: {medicoes.length}
+                    Total de medições: {resumo?.totalMedicoes ?? medicoes.length}
 
                 </span>
 
