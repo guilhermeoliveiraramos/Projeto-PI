@@ -1,185 +1,368 @@
-## 📚 Sobre o Projeto
+# Projeto Integrador — Sistema de Monitoramento e Gestão Industrial
 
-O **Projeto Integrador (PI)** reúne desenvolvimento web, back-end, Ciência de Dados, banco de dados relacional e infraestrutura em nuvem em uma plataforma completa para monitoramento e análise de indicadores industriais de produção e vulcanização de pneus.
+## Sobre o Projeto
 
-🌐 **Acesse a aplicação online (AWS Amplify):** [https://main.d38cr2xidv1dr6.amplifyapp.com/](https://main.d38cr2xidv1dr6.amplifyapp.com/)
+O Projeto Integrador consiste no desenvolvimento de um sistema web para monitoramento e gestão de processos industriais, com foco no acompanhamento de ciclos de produção, medições, estoque de pneus, indicadores de desempenho e automação.
 
-> ⚠️ **Observação sobre disponibilidade:** Este projeto utiliza uma conta de estudante (**AWS Academy**). Por isso, os serviços **Amazon EC2** (back-end) e **Amazon RDS** (banco de dados) não permanecem ligados 24 horas por dia, ficando ativos apenas durante os períodos de testes e apresentações do laboratório.
+A aplicação permite visualizar informações operacionais por meio de dashboards, importar dados através de arquivos CSV, gerenciar usuários e configurar parâmetros de funcionamento.
 
-🔒 **API (HTTPS via Amazon API Gateway):** `https://i1t8o67d00.execute-api.us-east-1.amazonaws.com/api`
+## Aplicação Online
 
----
+- **Frontend:** https://main.d38cr2xidv1dr6.amplifyapp.com/
+- **API:** https://i1t8o67d00.execute-api.us-east-1.amazonaws.com/api
 
-## 🎯 Objetivos
+> **Observação:** Os recursos da AWS Academy podem ficar disponíveis apenas durante os períodos de testes e apresentações.
 
-* Aplicar conceitos de engenharia de software e arquitetura em nuvem em uma solução prática.
-* Importar, tratar e processar datasets industriais (`.csv`) em lote para geração de indicadores e dashboards interativos.
-* Desenvolver uma API REST segura com criptografia de senhas e controle de acesso baseado em cargos (**RBAC**).
-* Automatizar o build e o deploy do back-end (**CI/CD**) e orquestrar toda a aplicação em contêineres (**Docker & Docker Compose**).
+## Tecnologias Utilizadas
 
----
+### Backend
+- Java 17
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- MySQL
+- Maven
+- BCrypt
 
-## 🏗 Arquitetura da Aplicação
+### Frontend
+- React
+- Vite
+- JavaScript
+- Axios
+- Recharts
 
-A solução utiliza uma arquitetura desacoplada hospedada na **Amazon Web Services (AWS)** com suporte a execução local em contêineres:
+### Banco de Dados
+- MySQL 8.0
+- Amazon RDS
 
-* **Front-end (AWS Amplify / Docker + Nginx):** Interface web desenvolvida em **React (Vite)** com **Recharts**, hospedada no Amplify ou servida via Nginx em contêiner.
-* **Gateway (Amazon API Gateway):** Implementado para disponibilizar em **HTTPS** a API que roda em **HTTP** na EC2. Assim, o front-end em HTTPS no Amplify consegue consumi-la sem bloqueio de conteúdo misto (*mixed content*) pelo navegador.
-* **Back-end (Amazon EC2 / systemd):** API REST desenvolvida em **Java 17 com Spring Boot** (`apiusuarios`), executada na EC2 (Ubuntu) como serviço `apiusuarios.service`. Para execução local, também pode rodar em contêiner Docker.
-* **Banco de Dados (Amazon RDS / MySQL 8.0):** Instância **MySQL** (`projetopi`) contendo as tabelas relacionais (`usuario`, `pneus`, `arquivos`, `ciclos` e `medicoes`).
+### Infraestrutura e DevOps
+- AWS Amplify
+- Amazon EC2
+- Amazon API Gateway
+- Docker
+- Docker Compose
+- Nginx
+- GitHub Actions
+- Linux Ubuntu
+
+## Funcionalidades
+
+### Dashboard
+- Visualização dos indicadores de produção.
+- Quantidade de ciclos realizados.
+- Temperatura média.
+- Consumo de energia.
+- Eficiência da produção.
+- Gráficos de desempenho e monitoramento.
+
+### Gestão de Ciclos
+- Consulta dos ciclos de produção.
+- Visualização dos dados operacionais.
+- Controle de status e desempenho.
+
+### Medições
+- Consulta das medições industriais.
+- Monitoramento de temperatura.
+- Monitoramento de pressão.
+- Monitoramento de vibração.
+- Acompanhamento do consumo energético.
+
+### Gestão de Pneus
+- Controle de estoque.
+- Consulta dos pneus cadastrados.
+- Acompanhamento das informações dos pneus.
+
+### Importação de Arquivos CSV
+- Importação de dados de produção.
+- Armazenamento dos registros no banco de dados.
+- Consulta dos arquivos importados.
+- Exclusão dos arquivos e dos registros relacionados.
+
+### Gestão de Usuários
+- Cadastro de usuários.
+- Edição de informações.
+- Controle de cargos e permissões.
+- Gerenciamento de usuários.
+
+### Configurações
+- Configuração da temperatura máxima.
+- Configuração da pressão crítica.
+- Definição da meta de tempo de ciclo.
+- Configuração de parâmetros operacionais.
+- Persistência das configurações no banco de dados.
+
+### Automação
+- Geração automática de registros.
+- Monitoramento dos parâmetros operacionais.
+- Identificação de condições de alerta e intertravamento.
+
+## Arquitetura do Sistema
+
+A aplicação utiliza uma arquitetura dividida em frontend, backend e banco de dados.
 
 ```text
-Nuvem:  [ Usuário ] ──► [ Front-end (Amplify) ] ──HTTPS──► [ API Gateway ] ──HTTP──► [ Spring Boot (EC2 / systemd) ] ──JDBC──► [ MySQL (RDS) ]
-Docker: [ Usuário ] ──► [ Front-end (Nginx) ]   ──HTTP*──► [ Spring Boot ] ──JDBC──► [ MySQL ]
+                  USUÁRIO
+                     |
+                     v
+              FRONTEND REACT
+                     |
+                     v
+              API GATEWAY AWS
+                     |
+                     v
+             BACKEND SPRING BOOT
+                     |
+                     v
+                MYSQL RDS
 ```
 
-\* Requer ajustar a `baseURL` do front-end para a API local (ver a seção de execução com Docker).
+### Frontend
+Desenvolvido em React com Vite, responsável pela interface gráfica, dashboards, gráficos e interação com o usuário.
 
----
+### Backend
+Desenvolvido em Java com Spring Boot, responsável pelas regras de negócio, processamento de dados, gerenciamento de usuários e comunicação com o banco de dados.
 
-## 💻 Tecnologias Utilizadas
+### Banco de Dados
+MySQL utilizado para armazenar usuários, pneus, arquivos, ciclos, medições e configurações.
 
-| Tecnologia | Aplicação no Projeto |
-| :--- | :--- |
-| **Java 17 & Spring Boot** | API RESTful, regras de negócio e processamento de CSV |
-| **Spring Security Crypto** | Criptografia de senhas com algoritmo **BCrypt** |
-| **React (Vite) & Recharts** | Interface web responsiva, paginação, tema claro/noturno e gráficos analíticos |
-| **MySQL 8.0 & Amazon RDS** | Armazenamento relacional estruturado em nuvem com inserção em lote |
-| **AWS Amplify & Amazon EC2** | Hospedagem do front-end e servidor de aplicação do back-end |
-| **Amazon API Gateway** | Camada HTTPS para a API HTTP hospedada na EC2 |
-| **systemd** | Execução do back-end como serviço na EC2 |
-| **Docker & Docker Compose** | Orquestração completa dos serviços (*multi-stage build* para Java e React) |
-| **Git & GitHub Actions** | Controle de versão e pipeline de CI/CD (build e deploy do back-end) |
-
----
-
-## 📂 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```text
 Projeto-PI/
-├── .github/workflows/       # Pipeline de CI/CD (ci-cd.yml)
-├── Frontend/                # Código-fonte da interface web (React + Vite)
+│
+├── backend/
 │   ├── src/
-│   │   ├── components/      # Componentes reutilizáveis (StatCard, Paginacao, Efeitos)
-│   │   ├── pages/           # Telas do sistema (Login, Dashboard, Relatório, Dados, Usuários)
-│   │   └── services/        # Comunicação com a API (Axios)
-│   ├── Dockerfile           # Build multi-stage (Node + Nginx)
-│   └── nginx.conf           # Configuração de rotas SPA no Nginx
-├── backend/                 # API REST em Java (Spring Boot)
-│   ├── src/main/java/       # Controllers, Services, Models e Repositories
-│   ├── Dockerfile           # Build multi-stage (Maven + Eclipse Temurin JRE 17)
-│   └── pom.xml              # Dependências Maven
-├── docs/                    # Documentação e scripts SQL
-│   └── schema.sql           # Script de criação das tabelas e índices do banco
-├── docker-compose.yml       # Orquestração dos contêineres (db, backend, frontend)
-└── README.md
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/senai/apiusuarios/
+│   │   │   │       ├── controller/
+│   │   │   │       ├── model/
+│   │   │   │       ├── repository/
+│   │   │   │       └── service/
+│   │   │   │
+│   │   │   └── resources/
+│   │   │
+│   │   └── test/
+│   │
+│   ├── pom.xml
+│   └── mvnw.cmd
+│
+├── Frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── utils/
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── docker-compose.yml
+├── README.md
+└── DOCUMENTACAO.md
 ```
 
----
+## Banco de Dados
 
-## 🔄 CI/CD e Deploy
+O sistema utiliza MySQL para armazenar os dados da aplicação.
 
-O workflow [`ci-cd.yml`](./.github/workflows/ci-cd.yml) é executado em todo **push** e **pull request** para a branch `main`:
+Principais tabelas:
 
-| Job | O que faz | Quando roda |
-| :--- | :--- | :--- |
-| **Build Back-end** | Empacota o `.jar` com Java 17 e Maven (sem executar os testes) e o salva como artefato | Push e pull request |
-| **Build Front-end** | Instala as dependências (`npm ci`) e gera o build com Node.js 20 | Push e pull request |
-| **Deploy Back-end** | Para o serviço na EC2, substitui o `.jar`, inicia o serviço e verifica após 15 segundos se está ativo | Apenas push na `main`, após o build do back-end |
+| Tabela | Descrição |
+|---|---|
+| usuario | Dados dos usuários |
+| pneus | Cadastro e estoque de pneus |
+| arquivos | Arquivos CSV importados |
+| ciclos | Registros dos ciclos de produção |
+| medicoes | Dados das medições industriais |
+| configuracoes | Parâmetros operacionais |
 
-> ℹ️ O workflow apenas valida o build do front-end. A hospedagem é feita pelo **AWS Amplify**, fora deste pipeline.
+## Executando o Projeto Localmente
 
-### Pré-requisitos do deploy automático
+### Pré-requisitos
 
-* **Secrets do repositório** (*Settings → Secrets and variables → Actions*):
-  * `EC2_HOST`: endereço público da instância EC2.
-  * `EC2_SSH_KEY`: chave privada SSH do usuário `ubuntu`.
-* **Na instância EC2:**
-  * Serviço `apiusuarios.service` configurado no systemd, com as variáveis de ambiente do banco (`DB_URL`, `DB_USER`, `DB_PASS`).
-  * Pasta `/home/ubuntu/Api`, onde o `.jar` é publicado.
-  * Usuário `ubuntu` com permissão para executar `sudo systemctl` sem senha.
-  * Instância ligada no momento do push (ver observação sobre a AWS Academy).
+- Java 17
+- Node.js
+- MySQL 8.0
+- Git
 
----
+### 1. Clonar o repositório
 
-## 🐳 Como Executar o Projeto com Docker (Recomendado)
-
-Com o **Docker Desktop** instalado e em execução, você pode subir toda a aplicação (Front-end, Back-end e Banco MySQL com o `schema.sql` já carregado) seguindo os passos abaixo:
-
-### 1. Configurar as Variáveis de Ambiente
-
-Crie um arquivo chamado `.env` na **raiz do projeto** (ao lado do `docker-compose.yml`) com o seguinte conteúdo:
-
-```env
-DB_ROOT_PASSWORD=sua_senha_root
-DB_NAME=projetopi
-DB_USER=root
-DB_PASS=sua_senha_root
-DB_URL=jdbc:mysql://db:3306/projetopi?createDatabaseIfNotExist=true&useSSL=false
-SERVER_PORT=8080
+```bash
+git clone URL_DO_REPOSITORIO
+cd Projeto-PI
 ```
 
-### 2. Apontar o Front-end para a API Local
+### 2. Configurar o banco de dados
 
-Por padrão, o front-end consome a API na nuvem. Para usar o back-end local, altere a `baseURL` em `Frontend/src/services/api.js` **antes do build**:
+Crie o banco de dados MySQL:
 
-```js
-baseURL: 'http://localhost:8080/api',
+```sql
+CREATE DATABASE projetopi;
 ```
 
-> ⚠️ Não envie essa alteração para a `main`, pois o front-end publicado deve usar a URL do API Gateway.
+Configure as variáveis de ambiente utilizadas pelo backend.
 
-### 3. Construir e Iniciar os Contêineres
+No PowerShell:
 
-Na raiz do projeto (`Projeto-PI/`), execute:
+```powershell
+$env:DB_URL="jdbc:mysql://localhost:3306/projetopi?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+$env:DB_USER="root"
+$env:DB_PASS="sua_senha"
+```
+
+### 3. Executar o Backend
+
+Entre na pasta:
+
+```powershell
+cd backend
+```
+
+Execute:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+O backend ficará disponível em:
+
+```text
+http://localhost:8080
+```
+
+### 4. Executar o Frontend
+
+Abra outro terminal e entre na pasta:
+
+```powershell
+cd Frontend
+```
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Execute:
+
+```bash
+npm run dev
+```
+
+O frontend ficará disponível no endereço informado pelo Vite, normalmente:
+
+```text
+http://localhost:5173
+```
+
+## Docker
+
+O projeto também possui configuração para execução utilizando Docker Compose.
+
+Para construir e iniciar os serviços:
 
 ```bash
 docker compose up -d --build
 ```
 
-### 4. Acessar a Aplicação
-
-* **Front-end (Interface Web):** [http://localhost](http://localhost)
-* **Back-end (API REST):** [http://localhost:8080](http://localhost:8080)
-
-Para encerrar os serviços:
+Para parar os serviços:
 
 ```bash
 docker compose down
 ```
 
----
+Os endereços locais previstos são:
 
-## ⚙️ Como Executar Manualmente (Sem Docker)
+- Frontend: http://localhost
+- Backend: http://localhost:8080
 
-**Pré-requisitos:** Java 17, Node.js 20.19 ou superior e MySQL 8.0.
+## Deploy e Infraestrutura AWS
 
-1. **Banco de Dados:** Execute o script `./docs/schema.sql` em uma instância **MySQL** local ou na **AWS RDS**.
-2. **Back-end:** O Spring Boot lê as configurações das variáveis de ambiente (o arquivo `.env` não é carregado automaticamente). Defina-as no terminal, ajustando o host para `localhost` ou para o endpoint do RDS, e execute:
+A aplicação utiliza serviços da Amazon Web Services para disponibilização online.
 
-```bash
+| Serviço | Responsabilidade |
+|---|---|
+| AWS Amplify | Hospedagem do frontend |
+| Amazon API Gateway | Entrada HTTPS para a API |
+| Amazon EC2 | Execução do backend |
+| Amazon RDS | Banco de dados MySQL |
+
+O backend é executado em uma instância Ubuntu EC2 como serviço Linux:
+
+```text
+apiusuarios.service
+```
+
+O banco de dados utiliza MySQL 8.0 hospedado no Amazon RDS.
+
+## CI/CD — GitHub Actions
+
+O projeto possui workflow de integração e entrega contínua em:
+
+```text
+.github/workflows/ci-cd.yml
+```
+
+O workflow executa etapas de:
+
+1. Build do backend utilizando Java 17 e Maven.
+2. Build do frontend utilizando Node.js.
+3. Geração do artefato JAR.
+4. Deploy do backend na EC2 após alterações na branch principal.
+5. Reinicialização do serviço da aplicação.
+
+Secrets utilizados no GitHub Actions:
+
+```text
+EC2_HOST
+EC2_SSH_KEY
+```
+
+As configurações de acesso ao banco são fornecidas ao backend por variáveis de ambiente.
+
+## Testes
+
+O backend possui testes automatizados executados pelo Maven.
+
+Para executar:
+
+```powershell
 cd backend
-export DB_URL="jdbc:mysql://localhost:3306/projetopi?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-export DB_USER="root"
-export DB_PASS="sua_senha_aqui"
-sh mvnw spring-boot:run
+.\mvnw.cmd test
 ```
 
-No Windows (PowerShell), use `$env:DB_URL="..."` (e o mesmo para as demais variáveis) e execute `.\mvnw.cmd spring-boot:run`.
+Para executar a compilação completa:
 
-3. **Front-end:** Para usar a API local, ajuste a `baseURL` em `Frontend/src/services/api.js` para `http://localhost:8080/api`. Depois, instale as dependências e inicie o servidor de desenvolvimento:
-
-```bash
-cd Frontend
-npm install
-npm run dev
+```powershell
+.\mvnw.cmd clean install
 ```
+
+## Segurança e Permissões
+
+O sistema possui controle de acesso baseado em cargos:
+
+- **GERENTE:** gerenciamento administrativo e operações permitidas ao cargo.
+- **ENGENHEIRO:** acesso às funcionalidades operacionais e técnicas permitidas.
+- **OPERADOR:** acesso às funcionalidades de consulta permitidas.
+
+As senhas são armazenadas utilizando hash BCrypt.
+
+## Equipe
+
+| Integrante | Responsabilidade |
+|---|---|
+| Guilherme Oliveira | Full Stack, integração e infraestrutura AWS, Docker e CI/CD |
+| Breno Silva | Desenvolvimento Frontend, dashboards e experiência do usuário |
+| Pedro Vasconcelos | Ciência de Dados, tratamento e análise de indicadores |
+| Fabiano Silva | Requisitos, regras de negócio e definição do escopo |
+
+## Objetivo do Projeto
+
+Desenvolver uma solução web integrada para monitoramento e gestão industrial, aplicando conhecimentos de desenvolvimento Full Stack, banco de dados, engenharia de software, análise de dados, automação e infraestrutura em nuvem.
 
 ---
 
-## 👥 Equipe e Responsabilidades
-
-* **Guilherme Oliveira:** Desenvolvimento Full Stack, Integração, Infraestrutura AWS (Amplify, API Gateway, EC2, RDS), Docker e CI/CD.
-* **Breno Silva:** Desenvolvimento Front-end, construção de dashboards e apoio na experiência do usuário.
-* **Pedro Vasconcelos:** Ciência de Dados, limpeza, tratamento e análise dos indicadores industriais.
-* **Fabiano Silva:** Levantamento de requisitos, regras de negócio e definição de escopo.
+**Projeto Integrador — SENAI**
